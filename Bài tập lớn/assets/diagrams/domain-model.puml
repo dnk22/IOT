@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam backgroundColor white
+skinparam dpi 180
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor #0F766E
+skinparam rectangleBorderColor #0F766E
+skinparam rectangleBackgroundColor #ECFDF5
+skinparam databaseBorderColor #EA580C
+skinparam databaseBackgroundColor #FFF7ED
+skinparam cloudBorderColor #0891B2
+skinparam cloudBackgroundColor #ECFEFF
+
+actor "User" as User
+rectangle "React\nDashboard" as Dashboard
+rectangle "Backend\nNode.js" as Backend
+database "SQLite" as SQLite
+cloud "MQTT Broker\nHiveMQ Cloud" as Broker
+node "ESP32 Device" as ESP32
+rectangle "DHT22" as DHT22
+rectangle "LDR" as LDR
+rectangle "OLED" as OLED
+entity "Telemetry" as Telemetry
+
+User --> Dashboard : theo dõi
+Dashboard --> Backend : REST / WebSocket
+Backend --> SQLite : lưu & truy vấn
+Backend --> Broker : subscribe
+Broker <-- ESP32 : publish
+ESP32 --> Telemetry : tạo snapshot
+Telemetry --> Broker : payload
+DHT22 --> ESP32 : temperatureC\nhumidityPct
+LDR --> ESP32 : lightRaw
+ESP32 --> OLED : hiển thị cục bộ
+@enduml

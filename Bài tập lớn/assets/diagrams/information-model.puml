@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam backgroundColor white
+skinparam dpi 180
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam classBorderColor #0F766E
+skinparam classBackgroundColor #ECFDF5
+skinparam ArrowColor #EA580C
+
+class "Telemetry MQTT\nESP32 gửi" as DeviceTelemetry {
+  deviceId: string
+  temperatureC: number | null
+  humidityPct: number | null
+  lightRaw: integer (ADC 0–4095)
+  dhtValid: boolean
+  uptimeMs: integer
+}
+
+class "Telemetry lưu trữ\nBackend bổ sung" as StoredTelemetry {
+  deviceId: string
+  temperatureC: number | null
+  humidityPct: number | null
+  lightRaw: integer
+  dhtValid: boolean
+  uptimeMs: integer
+  receivedAtMs: timestamp
+}
+
+DeviceTelemetry --> StoredTelemetry : validate payload\n+ gắn thời gian nhận
+
+note bottom of DeviceTelemetry
+  Nguồn: ESP32 / DHT22 / LDR
+end note
+note bottom of StoredTelemetry
+  receivedAtMs do Backend tạo
+  khi nhận MQTT message
+end note
+@enduml
