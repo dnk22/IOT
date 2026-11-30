@@ -2,36 +2,42 @@
 
 #include <Arduino.h>
 #include <Wire.h>
-#include <cstring>
+#include <cmath>
+#include <cstdio>
 
 #include "AppConfig.h"
 #include "Pins.h"
 
 namespace {
 
+constexpr std::int16_t STATUS_Y = 0;
 constexpr std::int16_t DIVIDER_Y = 10;
-constexpr std::int16_t FIRST_CONTENT_Y = 16;
-constexpr std::int16_t ROW_HEIGHT = 12;
-constexpr std::int16_t DASHBOARD_MQTT_Y = 9;
-constexpr std::int16_t DASHBOARD_ACTUATOR_Y = 18;
-constexpr std::int16_t DASHBOARD_DIVIDER_Y = 27;
-constexpr std::int16_t DASHBOARD_TEMPERATURE_Y = 30;
-constexpr std::int16_t DASHBOARD_HUMIDITY_Y = 41;
-constexpr std::int16_t DASHBOARD_LIGHT_Y = 52;
-constexpr std::size_t OLED_SSID_MAX_CHARS = 16;
-constexpr std::size_t OLED_SSID_PREFIX_CHARS = 13;
-constexpr std::uint32_t DEFAULT_COMMAND_DURATION_MS = 2000;
+constexpr std::int16_t TEMPERATURE_Y = 15;
+constexpr std::int16_t HUMIDITY_Y = 31;
+constexpr std::int16_t LIGHT_Y = 47;
+constexpr std::int16_t FAN_VALUE_X = 30;
+constexpr std::int16_t BUZZER_LABEL_X = 64;
+constexpr std::int16_t BUZZER_VALUE_X = 94;
+
+bool isDhtReadingValid(const SensorReading& reading) {
+  return reading.dhtValid && std::isfinite(reading.temperatureC) &&
+         std::isfinite(reading.humidityPct);
+}
+
+bool isLightReadingValid(const SensorReading& reading) {
+  return reading.sampledAtMs != 0 &&
+         reading.lightRaw <= AppConfig::LDR_ADC_MAX;
+}
 
 }  // namespace
 
 DisplayService::DisplayService()
-    : display_(AppConfig::OLED_WIDTH, AppConfig::OLED_HEIGHT, &Wire, -1) {
+    : display_(AppConfig::OLED_WIDTH, AppConfig::OLED_HEIGHT, &Wire, -1),
+      textRenderer_(display_) {
 }
 
 bool DisplayService::begin() {
-  if (initializationAttempted_) {
-    return available_;
-  }
+  if (initializationAttempted_) return available_;
   initializationAttempted_ = true;
 
   Wire.begin(Pins::OLED_SDA, Pins::OLED_SCL);
@@ -47,252 +53,69 @@ bool DisplayService::begin() {
   display_.display();
 
   available_ = true;
-  redrawRequired_ = true;
-  Serial.println(F("[Display] OLED initialized."));
+  Serial.println(F("[Display] Vietnamese dashboard initialized."));
   return true;
 }
 
-void DisplayService::tick(std::uint32_t nowMs,
-                          const SensorReading& reading,
-                          bool wifiConnected, bool mqttConnected,
-                          bool showMqttConnecting, bool fanOn,
-                          bool buzzerOn, const String& wifiSsid) {
-  if (!available_) {
-    return;
-  }
+void DisplayService::tick(const SensorReading& reading, bool fanOn,
+                          bool buzzerOn) {
+  if (!available_) return;
 
-  if (isOverrideState()) {
-    if (stateDurationMs_ > 0 &&
-        nowMs - stateStartedAtMs_ >= stateDurationMs_) {
-      setState(connectionState(wifiConnected, mqttConnected,
-                               showMqttConnecting));
-      stateDurationMs_ = 0;
-    }
-  } else {
-    setState(connectionState(wifiConnected, mqttConnected,
-                             showMqttConnecting));
-  }
+  const bool contentChanged = !hasRendered_ || fanOn != lastFanOn_ ||
+      buzzerOn != lastBuzzerOn_ ||
+      reading.sampledAtMs != lastSampledAtMs_;
+  if (!contentChanged) return;
 
-  if (!redrawRequired_ &&
-      nowMs - lastRenderAtMs_ < AppConfig::DISPLAY_REFRESH_INTERVAL_MS) {
-    return;
-  }
-
-  render(reading, wifiConnected, mqttConnected, fanOn, buzzerOn, wifiSsid);
-  lastRenderAtMs_ = nowMs;
-  redrawRequired_ = false;
-}
-
-void DisplayService::showNormal() {
-  stateDurationMs_ = 0;
-  setState(DisplayState::Normal);
-}
-
-void DisplayService::showWifiConnecting() {
-  stateDurationMs_ = 0;
-  setState(DisplayState::WifiConnecting);
-}
-
-void DisplayService::showMqttConnecting() {
-  stateDurationMs_ = 0;
-  setState(DisplayState::MqttConnecting);
-}
-
-void DisplayService::showCommand(const char* mode, bool fanOn, bool buzzerOn,
-                                 std::uint32_t durationMs) {
-  copyText(commandMode_, mode);
-  commandFanOn_ = fanOn;
-  commandBuzzerOn_ = buzzerOn;
-  stateStartedAtMs_ = millis();
-  stateDurationMs_ =
-      durationMs == 0 ? DEFAULT_COMMAND_DURATION_MS : durationMs;
-  setState(DisplayState::CommandReceived);
-}
-
-void DisplayService::showError(const char* title, const char* line1,
-                               const char* line2,
-                               std::uint32_t durationMs) {
-  copyText(errorTitle_, title);
-  copyText(errorLine1_, line1);
-  copyText(errorLine2_, line2);
-  stateStartedAtMs_ = millis();
-  stateDurationMs_ = durationMs;
-  setState(DisplayState::Error);
+  renderDashboard(reading, fanOn, buzzerOn);
+  hasRendered_ = true;
+  lastFanOn_ = fanOn;
+  lastBuzzerOn_ = buzzerOn;
+  lastSampledAtMs_ = reading.sampledAtMs;
 }
 
 bool DisplayService::isAvailable() const {
   return available_;
 }
 
-void DisplayService::setState(DisplayState state) {
-  if (state_ != state) {
-    state_ = state;
-    redrawRequired_ = true;
-  }
-}
-
-DisplayState DisplayService::connectionState(bool wifiConnected,
-                                             bool mqttConnected,
-                                             bool showMqttConnecting) const {
-  if (!wifiConnected) {
-    return DisplayState::WifiConnecting;
-  }
-  return mqttConnected || !showMqttConnecting
-             ? DisplayState::Normal
-             : DisplayState::MqttConnecting;
-}
-
-bool DisplayService::isOverrideState() const {
-  return state_ == DisplayState::CommandReceived ||
-         state_ == DisplayState::Error;
-}
-
-void DisplayService::render(const SensorReading& reading, bool wifiConnected,
-                            bool mqttConnected, bool fanOn, bool buzzerOn,
-                            const String& wifiSsid) {
+void DisplayService::renderDashboard(const SensorReading& reading, bool fanOn,
+                                     bool buzzerOn) {
+  char value[16];
   display_.clearDisplay();
-  display_.setTextColor(SSD1306_WHITE);
-  display_.setTextSize(1);
 
-  switch (state_) {
-    case DisplayState::Normal:
-      renderNormal(reading, wifiConnected, mqttConnected, fanOn, buzzerOn,
-                   wifiSsid);
-      break;
-    case DisplayState::WifiConnecting:
-      renderWifiConnecting();
-      break;
-    case DisplayState::MqttConnecting:
-      renderMqttConnecting(wifiSsid);
-      break;
-    case DisplayState::CommandReceived:
-      renderCommand();
-      break;
-    case DisplayState::Error:
-      renderError();
-      break;
+  textRenderer_.drawText(0, STATUS_Y, "Quạt:");
+  textRenderer_.drawText(FAN_VALUE_X, STATUS_Y, fanOn ? "BẬT" : "TẮT");
+  textRenderer_.drawText(BUZZER_LABEL_X, STATUS_Y, "Còi:");
+  textRenderer_.drawText(BUZZER_VALUE_X, STATUS_Y,
+                         buzzerOn ? "BẬT" : "TẮT");
+
+  display_.drawLine(0, DIVIDER_Y, AppConfig::OLED_WIDTH - 1, DIVIDER_Y,
+                    SSD1306_WHITE);
+
+  textRenderer_.drawText(0, TEMPERATURE_Y, "Nhiệt độ:");
+  textRenderer_.drawText(0, HUMIDITY_Y, "Độ ẩm:");
+  textRenderer_.drawText(0, LIGHT_Y, "Ánh sáng:");
+
+  if (isDhtReadingValid(reading)) {
+    std::snprintf(value, sizeof(value), "%.1f°C", reading.temperatureC);
+    textRenderer_.drawRightAligned(AppConfig::OLED_WIDTH - 1, TEMPERATURE_Y,
+                                   value);
+    std::snprintf(value, sizeof(value), "%.1f%%", reading.humidityPct);
+    textRenderer_.drawRightAligned(AppConfig::OLED_WIDTH - 1, HUMIDITY_Y,
+                                   value);
+  } else {
+    textRenderer_.drawRightAligned(AppConfig::OLED_WIDTH - 1, TEMPERATURE_Y,
+                                   "--");
+    textRenderer_.drawRightAligned(AppConfig::OLED_WIDTH - 1, HUMIDITY_Y,
+                                   "--");
+  }
+
+  if (isLightReadingValid(reading)) {
+    std::snprintf(value, sizeof(value), "%u",
+                  static_cast<unsigned int>(reading.lightRaw));
+    textRenderer_.drawRightAligned(AppConfig::OLED_WIDTH - 1, LIGHT_Y, value);
+  } else {
+    textRenderer_.drawRightAligned(AppConfig::OLED_WIDTH - 1, LIGHT_Y, "--");
   }
 
   display_.display();
-}
-
-void DisplayService::renderNormal(const SensorReading& reading,
-                                  bool wifiConnected, bool mqttConnected,
-                                  bool fanOn, bool buzzerOn,
-                                  const String& wifiSsid) {
-  display_.setCursor(0, 0);
-  printWifiLine(wifiConnected, wifiSsid);
-
-  display_.setCursor(0, DASHBOARD_MQTT_Y);
-  display_.print(F("MQTT:"));
-  display_.println(mqttConnected ? F("OK") : F("--"));
-
-  display_.setCursor(0, DASHBOARD_ACTUATOR_Y);
-  display_.print(F("Fan:"));
-  display_.print(fanOn ? F("ON") : F("OFF"));
-  display_.print(F(" Buzzer:"));
-  display_.println(buzzerOn ? F("ON") : F("OFF"));
-
-  display_.drawLine(0, DASHBOARD_DIVIDER_Y, AppConfig::OLED_WIDTH - 1,
-                    DASHBOARD_DIVIDER_Y, SSD1306_WHITE);
-
-  display_.setCursor(0, DASHBOARD_TEMPERATURE_Y);
-  if (reading.dhtValid) {
-    display_.print(F("Temperature:"));
-    display_.print(reading.temperatureC, 1);
-    display_.println(F(" C"));
-
-    display_.setCursor(0, DASHBOARD_HUMIDITY_Y);
-    display_.print(F("Humidity:"));
-    display_.print(reading.humidityPct, 1);
-    display_.println(F(" %"));
-  } else {
-    display_.println(F("Temperature:ERR"));
-    display_.setCursor(0, DASHBOARD_HUMIDITY_Y);
-    display_.println(F("Humidity:ERR"));
-  }
-
-  display_.setCursor(0, DASHBOARD_LIGHT_Y);
-  display_.print(F("Light:"));
-  display_.println(reading.lightRaw);
-}
-
-void DisplayService::renderWifiConnecting() {
-  display_.setCursor(0, 0);
-  display_.println(F("SMART ROOM"));
-  drawDivider();
-  display_.setCursor(0, FIRST_CONTENT_Y);
-  display_.println(F("Connecting WiFi"));
-  display_.setCursor(0, FIRST_CONTENT_Y + ROW_HEIGHT);
-  display_.println(F("Please wait..."));
-}
-
-void DisplayService::renderMqttConnecting(const String& wifiSsid) {
-  display_.setCursor(0, 0);
-  printWifiLine(true, wifiSsid);
-  display_.setCursor(0, FIRST_CONTENT_Y);
-  display_.println(F("Connecting MQTT"));
-  display_.setCursor(0, FIRST_CONTENT_Y + ROW_HEIGHT);
-  display_.println(F("Please wait..."));
-}
-
-void DisplayService::renderCommand() {
-  display_.setCursor(0, 0);
-  display_.println(F("COMMAND RECEIVED"));
-  drawDivider();
-  display_.setCursor(0, FIRST_CONTENT_Y);
-  display_.print(F("Mode : "));
-  display_.println(commandMode_);
-  display_.setCursor(0, FIRST_CONTENT_Y + ROW_HEIGHT);
-  display_.print(F("Fan: "));
-  display_.println(commandFanOn_ ? F("ON") : F("OFF"));
-  display_.setCursor(0, FIRST_CONTENT_Y + 2 * ROW_HEIGHT);
-  display_.print(F("Buzzer: "));
-  display_.println(commandBuzzerOn_ ? F("ON") : F("OFF"));
-}
-
-void DisplayService::renderError() {
-  display_.setCursor(0, 0);
-  display_.println(errorTitle_);
-  drawDivider();
-  display_.setCursor(0, FIRST_CONTENT_Y);
-  display_.println(errorLine1_);
-  if (errorLine2_[0] != '\0') {
-    display_.setCursor(0, FIRST_CONTENT_Y + ROW_HEIGHT);
-    display_.println(errorLine2_);
-  }
-}
-
-void DisplayService::printWifiLine(bool wifiConnected,
-                                   const String& wifiSsid) {
-  display_.print(F("WiFi:"));
-  if (!wifiConnected) {
-    display_.println(F("Disconnected"));
-    return;
-  }
-
-  if (wifiSsid.length() <= OLED_SSID_MAX_CHARS) {
-    display_.println(wifiSsid);
-    return;
-  }
-
-  for (std::size_t index = 0; index < OLED_SSID_PREFIX_CHARS; ++index) {
-    display_.write(wifiSsid[index]);
-  }
-  display_.println(F("..."));
-}
-
-void DisplayService::drawDivider() {
-  display_.drawLine(0, DIVIDER_Y, AppConfig::OLED_WIDTH - 1, DIVIDER_Y,
-                    SSD1306_WHITE);
-}
-
-void DisplayService::copyText(char* destination, const char* source) {
-  if (source == nullptr) {
-    destination[0] = '\0';
-    return;
-  }
-
-  std::strncpy(destination, source, TEXT_BUFFER_SIZE - 1);
-  destination[TEXT_BUFFER_SIZE - 1] = '\0';
 }

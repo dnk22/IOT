@@ -21,48 +21,6 @@ SensorReading latestReading;
 
 std::uint32_t lastSampleAtMs = 0;
 std::uint32_t lastStatusPublishAtMs = 0;
-bool mqttStartupResolved = false;
-bool mqttStartupWindowStarted = false;
-std::uint32_t mqttStartupStartedAtMs = 0;
-
-void updateMqttDisplayPolicy(std::uint32_t nowMs, bool wifiConnected,
-                             bool mqttConnected) {
-  if (mqttConnected) {
-    mqttStartupResolved = true;
-    mqttStartupWindowStarted = false;
-    return;
-  }
-
-  if (!wifiConnected || mqttStartupResolved) {
-    mqttStartupWindowStarted = false;
-    return;
-  }
-
-  if (!mqttStartupWindowStarted) {
-    mqttStartupWindowStarted = true;
-    mqttStartupStartedAtMs = nowMs;
-  }
-
-  const bool tooManyFailures =
-      mqttService.consecutiveFailureCount() >=
-      AppConfig::MQTT_INITIAL_MAX_FAILURES;
-  const bool timedOut =
-      nowMs - mqttStartupStartedAtMs >=
-      AppConfig::MQTT_CONNECTING_DISPLAY_TIMEOUT_MS;
-  if (!tooManyFailures && !timedOut) {
-    return;
-  }
-
-  mqttStartupResolved = true;
-  mqttStartupWindowStarted = false;
-  if (AppConfig::ENABLE_OLED) {
-    displayService.showError(
-        "MQTT ERROR",
-        tooManyFailures ? "3 attempts failed" : "Connect timeout 10s",
-        "Retry every 3s", AppConfig::MQTT_ERROR_DISPLAY_DURATION_MS);
-  }
-  Serial.println(F("[MQTT] Startup wait ended; sensor screen remains active."));
-}
 
 void printReading(const SensorReading& reading) {
   Serial.println(F("[Sensor]"));
@@ -115,13 +73,10 @@ void setup() {
 void loop() {
   wifiService.loop();
   const bool wifiConnected = wifiService.isConnected();
-  updateMqttDisplayPolicy(millis(), wifiConnected,
-                          mqttService.isConnected());
   mqttService.loop(wifiConnected);
   const bool mqttConnected = mqttService.isConnected();
 
   const std::uint32_t nowMs = millis();
-  updateMqttDisplayPolicy(nowMs, wifiConnected, mqttConnected);
 
   if (nowMs - lastSampleAtMs >= AppConfig::SENSOR_SAMPLE_INTERVAL_MS) {
     lastSampleAtMs = nowMs;
@@ -138,9 +93,8 @@ void loop() {
   }
 
   if (AppConfig::ENABLE_OLED) {
-    displayService.tick(nowMs, latestReading, wifiConnected, mqttConnected,
-                        !mqttStartupResolved, actuatorService.isFanOn(),
-                        actuatorService.isBuzzerOn(), wifiService.getSsid());
+    displayService.tick(latestReading, actuatorService.isFanOn(),
+                        actuatorService.isBuzzerOn());
   }
 
   if (mqttConnected &&
