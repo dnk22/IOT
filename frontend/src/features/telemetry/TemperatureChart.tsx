@@ -1,4 +1,4 @@
-import { Area, AreaChart, Line, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { TelemetryHistoryPoint } from '../../types/telemetry';
 import { formatStat, getAdaptiveYAxisDomain, getChartStats } from '../../utils/chart';
 import { TelemetryChartTooltip } from './TelemetryChartTooltip';
@@ -9,10 +9,9 @@ interface TemperatureChartProps {
 }
 
 export function TemperatureChart({ data, showEma }: TemperatureChartProps) {
-  const rawValues = data.map((point) => point.temperatureC);
-  const stats = getChartStats(rawValues);
-  const visibleValues = showEma ? [...rawValues, ...data.map((point) => point.temperatureEma)] : rawValues;
-  const yDomain = getAdaptiveYAxisDomain(visibleValues, {
+  const values = data.map((point) => showEma ? point.temperatureEma : point.temperatureC);
+  const stats = getChartStats(values);
+  const yDomain = getAdaptiveYAxisDomain(values, {
     hardMin: -40,
     hardMax: 80,
     minSpan: 2,
@@ -26,14 +25,14 @@ export function TemperatureChart({ data, showEma }: TemperatureChartProps) {
         <div>
           <h3 className="chart-title"><span className="chart-dot bg-primary" />Nhiệt độ (°C)</h3>
           <p className="chart-stats">
-            Hiện tại: <strong className="text-primary">{formatStat(stats.current)}°C</strong>
+            {showEma ? 'EMA gần nhất' : 'Hiện tại'}: <strong className="text-primary">{formatStat(stats.current)}°C</strong>
             {' · '}Trung bình: {formatStat(stats.average)}°C
             {' · '}Thấp nhất: {formatStat(stats.min)}°C
             {' · '}Cao nhất: {formatStat(stats.max)}°C
           </p>
         </div>
       </div>
-      <div className="h-64 w-full sm:h-72" aria-label="Biểu đồ nhiệt độ EMA thời gian thực">
+      <div className="h-64 w-full sm:h-72" aria-label={`Biểu đồ nhiệt độ ${showEma ? 'EMA' : 'Raw'} thời gian thực`}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 18, right: 12, left: -12, bottom: 0 }}>
             <defs>
@@ -46,8 +45,7 @@ export function TemperatureChart({ data, showEma }: TemperatureChartProps) {
             <XAxis dataKey="receivedAtMs" type="number" scale="time" domain={['dataMin', 'dataMax']} hide />
             <YAxis domain={yDomain} tickCount={5} tickFormatter={(value: number) => `${value}°`} tick={{ fill: '#869397', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
             <Tooltip cursor={{ stroke: 'rgba(76, 215, 246, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="temperature" showEma={showEma} />} />
-            <Area type="monotone" dataKey="temperatureC" name="Raw" connectNulls={false} stroke="#4cd7f6" strokeWidth={2.5} fill="url(#temperatureFill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
-            {showEma && <Line type="monotone" dataKey="temperatureEma" name="EMA" connectNulls={false} stroke="#94a3b8" strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="5 5" dot={false} activeDot={false} isAnimationActive={false} />}
+            <Area key={showEma ? 'ema' : 'raw'} type="monotone" dataKey={showEma ? 'temperatureEma' : 'temperatureC'} name={showEma ? 'EMA' : 'Raw'} connectNulls={false} stroke="#4cd7f6" strokeWidth={2.5} fill="url(#temperatureFill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

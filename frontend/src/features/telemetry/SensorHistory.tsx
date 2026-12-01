@@ -23,7 +23,7 @@ export default function SensorHistory() {
           aria-pressed={showEma}
           onClick={() => setShowEma((current) => !current)}
           className={`inline-flex shrink-0 items-center gap-2 self-start rounded border px-3 py-1.5 font-mono text-[11px] transition-colors sm:self-auto ${showEma ? 'border-primary bg-primary/10 text-primary' : 'border-outline-variant/40 text-outline hover:border-primary/60 hover:text-primary'}`}
-          title={showEma ? 'Ẩn đường trung bình lũy thừa EMA' : 'Hiển thị đường trung bình lũy thừa EMA'}
+          title={showEma ? 'Chuyển biểu đồ về dữ liệu Raw' : 'Chuyển biểu đồ sang EMA làm mượt'}
         >
           <span className={`h-2 w-2 rounded-full ${showEma ? 'bg-primary' : 'bg-outline/50'}`} aria-hidden="true" />
           EMA {showEma ? 'BẬT' : 'TẮT'}

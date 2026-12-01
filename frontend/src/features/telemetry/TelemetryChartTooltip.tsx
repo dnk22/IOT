@@ -14,7 +14,7 @@ function formatValue(value: number | null, unit: string, digits: number): string
   return value === null || !Number.isFinite(value) ? '--' : `${value.toFixed(digits)} ${unit}`;
 }
 
-/** The tooltip displays raw readings and, when enabled, the EMA overlay. */
+/** Show the value of the single series currently visible on the chart. */
 export function TelemetryChartTooltip({ sensor, showEma, active, payload }: TelemetryChartTooltipProps) {
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
@@ -54,15 +54,9 @@ export function TelemetryChartTooltip({ sensor, showEma, active, payload }: Tele
         {formatChartTooltipTime(point.receivedAtMs)}
       </p>
       <div className="flex items-center justify-between gap-5">
-        <span className="text-slate-400">Giá trị gốc</span>
-        <strong>{formatValue(raw, unit, digits)}</strong>
+        <span className="text-slate-400">{showEma ? 'EMA (xu hướng)' : 'Giá trị gốc'}</span>
+        <strong>{formatValue(showEma ? ema : raw, unit, digits)}</strong>
       </div>
-      {showEma && (
-        <div className="mt-1 flex items-center justify-between gap-5">
-          <span className="text-[#e5b7ff]">EMA (xu hướng)</span>
-          <strong>{formatValue(ema, unit, digits)}</strong>
-        </div>
-      )}
     </div>
   );
 }
