@@ -91,14 +91,17 @@ export class DevicePresenceService {
     const persisted = this.repository.findByDeviceId(this.deviceId);
     const lastSeenAtMs = Math.max(persisted?.lastSeenAtMs ?? 0, this.runtimeLastSeenAtMs);
     const presence = this.computePresence(lastSeenAtMs, nowMs);
+    // Keep last-known network details in SQLite for diagnostics, but only
+    // report them as current while the device is confirmed online.
+    const hasLiveDeviceNetwork = presence === "ONLINE";
     return {
       deviceId: this.deviceId,
       online: presence === "ONLINE",
       presence,
       mqttConnected: this.mqttConnected,
-      wifiSsid: persisted?.wifiSsid ?? null,
-      ipAddress: persisted?.ipAddress ?? null,
-      wifiRssiDbm: persisted?.wifiRssiDbm ?? null,
+      wifiSsid: hasLiveDeviceNetwork ? (persisted?.wifiSsid ?? null) : null,
+      ipAddress: hasLiveDeviceNetwork ? (persisted?.ipAddress ?? null) : null,
+      wifiRssiDbm: hasLiveDeviceNetwork ? (persisted?.wifiRssiDbm ?? null) : null,
       uptimeMs: persisted?.uptimeMs ?? 0,
       firmwareVersion: persisted?.firmwareVersion ?? null,
       fanOn: persisted?.fanOn ?? null,

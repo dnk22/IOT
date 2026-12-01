@@ -16,6 +16,13 @@ export function DashboardHeader({
   const presence = status?.presence ?? 'UNKNOWN';
   const presenceTone = presence === 'ONLINE' ? 'online' : presence === 'OFFLINE' ? 'offline' : 'warning';
   const mqttConnected = status?.mqttConnected === true;
+  const isDeviceOnline = presence === 'ONLINE';
+  const wifiLabel = isDeviceOnline
+    ? (status?.wifiSsid ?? 'Chưa có thông tin SSID')
+    : presence === 'OFFLINE'
+      ? 'Thiết bị ngoại tuyến'
+      : 'Chưa xác định';
+  const wifiRssiDbm = isDeviceOnline ? status?.wifiRssiDbm : null;
   const presenceLabel = presence === 'ONLINE'
     ? 'Thiết bị trực tuyến'
     : presence === 'OFFLINE'
@@ -37,16 +44,18 @@ export function DashboardHeader({
           />
           <span className="hidden h-4 w-px bg-outline-variant/70 sm:block" />
           <StatusBadge
-            label={`MQTT ${mqttConnected ? 'đã kết nối' : 'mất kết nối'}`}
-            tone={mqttConnected ? 'cyan' : 'offline'}
+            label={status
+              ? `MQTT Backend: ${mqttConnected ? 'đã kết nối' : 'mất kết nối'}`
+              : 'MQTT Backend: chưa xác định'}
+            tone={status ? (mqttConnected ? 'cyan' : 'offline') : 'warning'}
           />
           <span className="hidden h-4 w-px bg-outline-variant/70 sm:block" />
           <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-on-surface-variant">
-            <span className="material-symbols-outlined text-[19px] text-primary" aria-hidden="true">wifi</span>
-            {status?.wifiSsid ?? 'Chưa kết nối'}
-            <strong className={status?.wifiRssiDbm === null || status?.wifiRssiDbm === undefined ? 'text-outline' : 'text-secondary'}>
-              ({status?.wifiRssiDbm ?? '--'} dBm)
-            </strong>
+            <span className={`material-symbols-outlined text-[19px] ${isDeviceOnline ? 'text-primary' : 'text-outline'}`} aria-hidden="true">wifi</span>
+            <span>Wi-Fi ESP32: {wifiLabel}</span>
+            {wifiRssiDbm !== null && wifiRssiDbm !== undefined && (
+              <strong className="text-secondary">({wifiRssiDbm} dBm)</strong>
+            )}
           </span>
         </div>
         <label className="flex items-center gap-2 font-mono text-[10px] tracking-wide text-on-surface-variant">

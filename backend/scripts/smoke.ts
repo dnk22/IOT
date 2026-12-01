@@ -390,6 +390,8 @@ try {
   });
   assert.equal(presenceService.getView(5_000).presence, "ONLINE");
   assert.equal(presenceService.getView(5_000).mqttConnected, true);
+  assert.equal(presenceService.getView(5_000).wifiSsid, "SmartHome");
+  assert.equal(presenceService.getView(5_000).wifiRssiDbm, -70);
 
   let availabilityNowMs = 6_000;
   const availabilityHandler = createAvailabilityHandler(
@@ -412,10 +414,19 @@ try {
     true,
   );
   assert.equal(presenceService.getView(6_100).presence, "OFFLINE");
+  // The backend broker connection remains up while the unplugged ESP32
+  // is offline. Network metadata is last-known, not live.
+  assert.equal(presenceService.getView(6_100).mqttConnected, true);
+  assert.equal(presenceService.getView(6_100).wifiSsid, null);
+  assert.equal(presenceService.getView(6_100).ipAddress, null);
+  assert.equal(presenceService.getView(6_100).wifiRssiDbm, null);
+  assert.equal(statusRepository.findByDeviceId(deviceId)?.wifiSsid, "SmartHome");
   presenceService.setMqttConnected(false, 6_200);
   assert.equal(presenceService.getView(6_200).presence, "UNKNOWN");
+  assert.equal(presenceService.getView(6_200).wifiSsid, null);
   presenceService.setMqttConnected(true, 7_000);
   assert.equal(presenceService.getView(7_000).presence, "ONLINE");
+  assert.equal(presenceService.getView(7_000).wifiSsid, "SmartHome");
   presenceService.checkLiveness(20_001);
   assert.equal(presenceService.getView(20_001).presence, "OFFLINE");
   presenceService.handleAvailability("ONLINE", 22_000);
