@@ -5,6 +5,7 @@ type Sensor = 'temperature' | 'humidity' | 'light';
 
 interface TelemetryChartTooltipProps {
   sensor: Sensor;
+  showEma: boolean;
   active?: boolean;
   payload?: ReadonlyArray<{ payload?: TelemetryHistoryPoint }>;
 }
@@ -13,10 +14,8 @@ function formatValue(value: number | null, unit: string, digits: number): string
   return value === null || !Number.isFinite(value) ? '--' : `${value.toFixed(digits)} ${unit}`;
 }
 
-/** Raw samples are never hidden or altered in storage; hover exposes the
- * exact raw reading alongside the EMA line displayed in the chart.
- */
-export function TelemetryChartTooltip({ sensor, active, payload }: TelemetryChartTooltipProps) {
+/** The tooltip displays raw readings and, when enabled, the EMA overlay. */
+export function TelemetryChartTooltip({ sensor, showEma, active, payload }: TelemetryChartTooltipProps) {
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
 
@@ -58,10 +57,12 @@ export function TelemetryChartTooltip({ sensor, active, payload }: TelemetryChar
         <span className="text-slate-400">Giá trị gốc</span>
         <strong>{formatValue(raw, unit, digits)}</strong>
       </div>
-      <div className="mt-1 flex items-center justify-between gap-5">
-        <span className="text-slate-400">EMA (xu hướng)</span>
-        <strong>{formatValue(ema, unit, digits)}</strong>
-      </div>
+      {showEma && (
+        <div className="mt-1 flex items-center justify-between gap-5">
+          <span className="text-[#e5b7ff]">EMA (xu hướng)</span>
+          <strong>{formatValue(ema, unit, digits)}</strong>
+        </div>
+      )}
     </div>
   );
 }

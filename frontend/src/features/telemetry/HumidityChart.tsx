@@ -1,16 +1,18 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Line, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { TelemetryHistoryPoint } from '../../types/telemetry';
 import { formatStat, getAdaptiveYAxisDomain, getChartStats } from '../../utils/chart';
 import { TelemetryChartTooltip } from './TelemetryChartTooltip';
 
 interface HumidityChartProps {
   data: TelemetryHistoryPoint[];
+  showEma: boolean;
 }
 
-export function HumidityChart({ data }: HumidityChartProps) {
-  const emaValues = data.map((point) => point.humidityEma);
-  const stats = getChartStats(emaValues);
-  const yDomain = getAdaptiveYAxisDomain(emaValues, {
+export function HumidityChart({ data, showEma }: HumidityChartProps) {
+  const rawValues = data.map((point) => point.humidityPct);
+  const stats = getChartStats(rawValues);
+  const visibleValues = showEma ? [...rawValues, ...data.map((point) => point.humidityEma)] : rawValues;
+  const yDomain = getAdaptiveYAxisDomain(visibleValues, {
     hardMin: 0,
     hardMax: 100,
     minSpan: 8,
@@ -24,13 +26,13 @@ export function HumidityChart({ data }: HumidityChartProps) {
         <div>
           <h3 className="chart-title"><span className="chart-dot bg-secondary" />Độ ẩm (%RH)</h3>
           <p className="chart-stats">
-            EMA gần nhất: <strong className="text-secondary">{formatStat(stats.current)}%</strong>
+            Hiện tại: <strong className="text-secondary">{formatStat(stats.current)}%</strong>
             {' · '}Thấp nhất: {formatStat(stats.min)}%
             {' · '}Cao nhất: {formatStat(stats.max)}%
           </p>
         </div>
       </div>
-      <div className="h-44 w-full" aria-label="Biểu đồ xu hướng độ ẩm EMA thời gian thực">
+      <div className="h-44 w-full" aria-label="Biểu đồ độ ẩm EMA thời gian thực">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 12, right: 8, left: -20, bottom: 0 }}>
             <defs>
@@ -42,8 +44,9 @@ export function HumidityChart({ data }: HumidityChartProps) {
             <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
             <XAxis dataKey="receivedAtMs" type="number" scale="time" domain={['dataMin', 'dataMax']} hide />
             <YAxis domain={yDomain} tickCount={5} tickFormatter={(value: number) => `${value}%`} tick={{ fill: '#869397', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
-            <Tooltip cursor={{ stroke: 'rgba(78, 222, 163, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="humidity" />} />
-            <Area type="monotone" dataKey="humidityEma" name="EMA" connectNulls={false} stroke="#4edea3" strokeWidth={2} fill="url(#humidityFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
+            <Tooltip cursor={{ stroke: 'rgba(78, 222, 163, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="humidity" showEma={showEma} />} />
+            <Area type="monotone" dataKey="humidityPct" name="Raw" connectNulls={false} stroke="#4edea3" strokeWidth={2} fill="url(#humidityFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
+            {showEma && <Line type="monotone" dataKey="humidityEma" name="EMA" connectNulls={false} stroke="#e5b7ff" strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />}
           </AreaChart>
         </ResponsiveContainer>
       </div>
