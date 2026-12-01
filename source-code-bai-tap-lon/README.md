@@ -1,7 +1,5 @@
 # Source code Bài tập lớn IoT — ESP32, DHT22, LDR, OLED
 
-Đây là bộ source **độc lập, chỉ giám sát**, được tách từ repository `dnk22/IOT` tại commit `88a1a24`. Các thư mục Firmware, Backend, Frontend và Shared gốc bên ngoài thư mục này không bị sửa.
-
 ## Phạm vi
 
 - ESP32 đọc DHT22 (nhiệt độ °C và độ ẩm %RH) tại GPIO18, LDR (ADC raw 0–4095) tại GPIO34 mỗi khoảng 2 giây.
