@@ -14,51 +14,72 @@ export function DashboardHeader({
   onControlsVisibleChange,
 }: DashboardHeaderProps) {
   const presence = status?.presence ?? 'UNKNOWN';
-  const presenceTone = presence === 'ONLINE' ? 'online' : presence === 'OFFLINE' ? 'offline' : 'warning';
-  const mqttConnected = status?.mqttConnected === true;
-  const isDeviceOnline = presence === 'ONLINE';
-  const wifiLabel = isDeviceOnline
-    ? (status?.wifiSsid ?? 'Chưa có thông tin SSID')
+  const deviceOnline = presence === 'ONLINE';
+  const presenceLabel = deviceOnline
+    ? 'Trực tuyến'
     : presence === 'OFFLINE'
-      ? 'Thiết bị ngoại tuyến'
+      ? 'Ngoại tuyến'
       : 'Chưa xác định';
-  const wifiRssiDbm = isDeviceOnline ? status?.wifiRssiDbm : null;
-  const presenceLabel = presence === 'ONLINE'
-    ? 'Thiết bị trực tuyến'
+  const presenceTone = deviceOnline
+    ? 'online'
     : presence === 'OFFLINE'
-      ? 'Thiết bị ngoại tuyến'
-      : 'Chưa xác định thiết bị';
+      ? 'offline'
+      : 'warning';
+
+  // mqttConnected describes the Backend -> HiveMQ connection, not the ESP32.
+  // ESP32 MQTT reachability is inferred from its online availability/telemetry.
+  const backendMqttLabel = !status
+    ? 'MQTT chưa xác định'
+    : status.mqttConnected
+      ? 'MQTT đã kết nối'
+      : 'MQTT mất kết nối';
+  const backendMqttTone = !status
+    ? 'warning'
+    : status.mqttConnected
+      ? 'cyan'
+      : 'offline';
 
   return (
-    <header className="panel mb-4 px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <div className="flex items-center gap-2 rounded border border-primary/15 bg-primary/5 px-2.5 py-1.5 text-primary">
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">memory</span>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">{status?.deviceId ?? 'esp32_01'}</span>
-          </div>
-          <StatusBadge
-            label={presenceLabel}
-            tone={presenceTone}
-            pulse={presence === 'ONLINE'}
-          />
-          <span className="hidden h-4 w-px bg-outline-variant/70 sm:block" />
-          <StatusBadge
-            label={status
-              ? `MQTT Backend: ${mqttConnected ? 'đã kết nối' : 'mất kết nối'}`
-              : 'MQTT Backend: chưa xác định'}
-            tone={status ? (mqttConnected ? 'cyan' : 'offline') : 'warning'}
-          />
-          <span className="hidden h-4 w-px bg-outline-variant/70 sm:block" />
-          <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-on-surface-variant">
-            <span className={`material-symbols-outlined text-[19px] ${isDeviceOnline ? 'text-primary' : 'text-outline'}`} aria-hidden="true">wifi</span>
-            <span>Wi-Fi ESP32: {wifiLabel}</span>
-            {wifiRssiDbm !== null && wifiRssiDbm !== undefined && (
-              <strong className="text-secondary">({wifiRssiDbm} dBm)</strong>
+    <header className="panel mb-4 p-3 sm:p-4">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 md:grid-cols-2">
+          <section
+            className="min-w-0 rounded border border-outline-variant/35 bg-surface-lowest/40 px-3 py-2.5"
+            aria-label="Trạng thái kết nối ESP32"
+          >
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+              <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">memory</span>
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wide">ESP32</span>
+              <span className="font-mono text-[10px] text-outline">{status?.deviceId ?? 'esp32_01'}</span>
+              <StatusBadge label={presenceLabel} tone={presenceTone} pulse={deviceOnline} />
+            </div>
+            {deviceOnline && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-outline-variant/20 pt-2">
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[10px] text-on-surface-variant">
+                  <span className="material-symbols-outlined shrink-0 text-[18px] text-primary" aria-hidden="true">wifi</span>
+                  <span className="min-w-0 break-all">Wi-Fi: {status?.wifiSsid ?? 'Chưa có thông tin'}</span>
+                  {status?.wifiRssiDbm !== null && status?.wifiRssiDbm !== undefined && (
+                    <strong className="shrink-0 text-secondary">({status.wifiRssiDbm} dBm)</strong>
+                  )}
+                </span>
+                <StatusBadge label="MQTT đã kết nối" tone="cyan" />
+              </div>
             )}
-          </span>
+          </section>
+
+          <section
+            className="min-w-0 rounded border border-outline-variant/35 bg-surface-lowest/40 px-3 py-2.5"
+            aria-label="Trạng thái kết nối Backend"
+          >
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+              <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">dns</span>
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wide">Backend</span>
+              <StatusBadge label={backendMqttLabel} tone={backendMqttTone} />
+            </div>
+          </section>
         </div>
-        <label className="flex items-center gap-2 font-mono text-[10px] tracking-wide text-on-surface-variant">
+
+        <label className="flex shrink-0 items-center gap-2 self-end font-mono text-[10px] tracking-wide text-on-surface-variant xl:self-auto">
           <span>Hiện khu vực điều khiển</span>
           <Toggle
             checked={controlsVisible}
