@@ -72,3 +72,7 @@ ESP32 MQTT client ID: `esp32_01-client`. Backend client ID: `iot-btl-backend`. D
 **Chưa xác nhận phần cứng trên nhánh này.** Đề nghị Codex kiểm thử sau khi checkout branch.
 
 **Tránh chạy đồng thời Firmware BTL và tiểu luận trên cùng ESP32.** Nếu chạy hai Backend trên cùng broker, cần các cổng HTTP riêng, client ID riêng và database riêng.
+
+## An toàn phần cứng
+
+Firmware BTL không khởi tạo chân GPIO25/26 và không điều khiển relay. Khi nạp bản BTL lên mô hình còn đấu nối Fan/Buzzer, **ngắt nguồn relay và tải trước khi thử nghiệm** để tránh trạng thái tín hiệu không xác định; bản BTL chỉ yêu cầu ESP32, DHT22, LDR và OLED.

@@ -96,10 +96,6 @@ button {
     @apply text-sm font-semibold tracking-tight text-on-surface;
   }
 
-  .control-button {
-    @apply flex min-h-9 items-center justify-center gap-1.5 rounded px-2 py-2 font-mono text-[10px] font-semibold uppercase transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary;
-  }
-
   .chart-card {
     @apply min-w-0 overflow-hidden rounded-panel border border-white/[0.07] bg-surface-container p-3;
   }
