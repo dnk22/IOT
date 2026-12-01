@@ -26,13 +26,14 @@ export function DashboardHeader({
       ? 'offline'
       : 'warning';
 
-  // mqttConnected describes the Backend -> HiveMQ connection, not the ESP32.
-  // ESP32 MQTT reachability is inferred from its online availability/telemetry.
+  // Backend MQTT and ESP32 presence are independent connection states.
+  // ESP32 MQTT connectivity is inferred from its online presence, not the
+  // backend's mqttConnected field.
   const backendMqttLabel = !status
-    ? 'MQTT chưa xác định'
+    ? 'MQTT: --'
     : status.mqttConnected
-      ? 'MQTT đã kết nối'
-      : 'MQTT mất kết nối';
+      ? 'MQTT: OK'
+      : 'MQTT: ERROR';
   const backendMqttTone = !status
     ? 'warning'
     : status.mqttConnected
@@ -45,35 +46,35 @@ export function DashboardHeader({
         <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 md:grid-cols-2">
           <section
             className="min-w-0 rounded border border-outline-variant/35 bg-surface-lowest/40 px-3 py-2.5"
-            aria-label="Trạng thái kết nối ESP32"
+            aria-label="Trạng thái kết nối thiết bị"
           >
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">memory</span>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wide">ESP32</span>
-              <span className="font-mono text-[10px] text-outline">{status?.deviceId ?? 'esp32_01'}</span>
-              <StatusBadge label={presenceLabel} tone={presenceTone} pulse={deviceOnline} />
+            <div className="flex min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap">
+              <span className="material-symbols-outlined shrink-0 text-[20px] text-primary" aria-hidden="true">memory</span>
+              <span className="shrink-0 font-mono text-[11px] font-semibold tracking-wide">
+                {status?.deviceId ?? 'Thiết bị'}
+              </span>
+              <span className="shrink-0"><StatusBadge label={presenceLabel} tone={presenceTone} pulse={deviceOnline} /></span>
+              {deviceOnline && (
+                <>
+                  <span
+                    className="min-w-0 shrink truncate font-mono text-[10px] text-on-surface-variant"
+                    title={status?.wifiSsid ?? 'Chưa có thông tin Wi-Fi'}
+                  >
+                    {status?.wifiSsid ?? 'Chưa có Wi-Fi'}
+                  </span>
+                  <span className="shrink-0"><StatusBadge label="MQTT: OK" tone="cyan" /></span>
+                </>
+              )}
             </div>
-            {deviceOnline && (
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-outline-variant/20 pt-2">
-                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[10px] text-on-surface-variant">
-                  <span className="material-symbols-outlined shrink-0 text-[18px] text-primary" aria-hidden="true">wifi</span>
-                  <span className="min-w-0 break-all">Wi-Fi: {status?.wifiSsid ?? 'Chưa có thông tin'}</span>
-                  {status?.wifiRssiDbm !== null && status?.wifiRssiDbm !== undefined && (
-                    <strong className="shrink-0 text-secondary">({status.wifiRssiDbm} dBm)</strong>
-                  )}
-                </span>
-                <StatusBadge label="MQTT đã kết nối" tone="cyan" />
-              </div>
-            )}
           </section>
 
           <section
             className="min-w-0 rounded border border-outline-variant/35 bg-surface-lowest/40 px-3 py-2.5"
             aria-label="Trạng thái kết nối Backend"
           >
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-              <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">dns</span>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wide">Backend</span>
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined shrink-0 text-[20px] text-primary" aria-hidden="true">dns</span>
+              <span className="shrink-0 font-mono text-[11px] font-semibold tracking-wide">Backend</span>
               <StatusBadge label={backendMqttLabel} tone={backendMqttTone} />
             </div>
           </section>
