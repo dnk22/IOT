@@ -18,4 +18,4 @@ export interface TelemetryHistoryResponse {
 
 // About ten minutes at the normal ESP32 cadence of one sample every two seconds.
 // This is a frontend-only window; the backend retains all incoming raw samples.
-export const MAX_CHART_POINTS = 300;
+export const MAX_CHART_POINTS = 150;
