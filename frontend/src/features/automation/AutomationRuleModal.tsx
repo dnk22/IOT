@@ -63,6 +63,32 @@ function toDraftState(rule: AutomationRule | null): DraftState {
   };
 }
 
+function createInitialDraft(
+  mode: 'create' | 'edit',
+  rule: AutomationRule | null,
+  capabilities: AutomationCapabilities | null,
+): DraftState {
+  if (mode === 'edit' && rule) {
+    return toDraftState(rule);
+  }
+
+  const sensor = capabilities?.sensors[0];
+  const actuator = capabilities?.actuators[0];
+  if (!sensor || !actuator || !actuator.actions[0]) {
+    return { ...createDraft };
+  }
+
+  return {
+    name: '',
+    enabled: true,
+    sensor: sensor.value,
+    operator: capabilities?.operators[0] ?? '>=',
+    threshold: String(Math.min(sensor.max, Math.max(sensor.min, sensor.value === 'TEMPERATURE' ? 30 : sensor.min))),
+    actionEntity: actuator.value,
+    actionState: actuator.actions[0],
+  };
+}
+
 export function AutomationRuleModal({
   open,
   mode,
@@ -77,7 +103,7 @@ export function AutomationRuleModal({
   const titleId = useId();
   const descriptionId = useId();
   const nameInputRef = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState<DraftState>(createDraft);
+  const [draft, setDraft] = useState<DraftState>(() => createInitialDraft(mode, rule, capabilities));
   const [errors, setErrors] = useState<ValidationErrors>({});
 
   const selectedSensor = capabilities?.sensors.find((option) => option.value === draft.sensor) ?? capabilities?.sensors[0];
@@ -88,24 +114,6 @@ export function AutomationRuleModal({
       return;
     }
 
-    if (mode === 'edit' && rule) {
-      setDraft(toDraftState(rule));
-    } else if (capabilities) {
-      const sensor = capabilities.sensors[0];
-      const actuator = capabilities.actuators[0];
-      if (sensor && actuator && actuator.actions[0]) {
-        setDraft({
-          name: '',
-          enabled: true,
-          sensor: sensor.value,
-          operator: capabilities.operators[0] ?? '>=',
-          threshold: String(Math.min(sensor.max, Math.max(sensor.min, sensor.value === 'TEMPERATURE' ? 30 : sensor.min))),
-          actionEntity: actuator.value,
-          actionState: actuator.actions[0],
-        });
-      }
-    }
-    setErrors({});
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const focusTimer = window.setTimeout(() => nameInputRef.current?.focus(), 50);
@@ -122,7 +130,7 @@ export function AutomationRuleModal({
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [capabilities, mode, onClose, open, rule]);
+  }, [onClose, open]);
 
   if (!open || !capabilities || !selectedSensor || !selectedActuator) {
     return null;

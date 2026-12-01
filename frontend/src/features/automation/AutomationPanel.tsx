@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { AutomationRuleInput } from '../../types/automation';
 import { Toggle } from '../../components/common/Toggle';
 import { ErrorState } from '../../components/common/ErrorState';
@@ -33,6 +33,7 @@ export function AutomationPanel() {
   const selectedIndex = selectedRule
     ? automation?.rules.findIndex((rule) => rule.id === selectedRule.id) ?? -1
     : -1;
+  const closeModal = useCallback(() => setModal(null), []);
 
   const saveRule = async (input: AutomationRuleInput) => {
     const saved = modal?.mode === 'edit'
@@ -93,17 +94,19 @@ export function AutomationPanel() {
           disabled={!automation || !capabilities || isSaving || automation.rules.length >= capabilities.maxRules}
         />
       </div>
-      <AutomationRuleModal
-        open={modal !== null}
-        mode={modal?.mode ?? 'create'}
-        rule={selectedRule}
-        ruleNumber={selectedIndex >= 0 ? selectedIndex + 1 : null}
-        capabilities={capabilities}
-        saving={isSaving}
-        onClose={() => setModal(null)}
-        onSave={(input) => { void saveRule(input); }}
-        onDelete={() => { void removeRule(); }}
-      />
+      {modal && (
+        <AutomationRuleModal
+          open
+          mode={modal.mode}
+          rule={selectedRule}
+          ruleNumber={selectedIndex >= 0 ? selectedIndex + 1 : null}
+          capabilities={capabilities}
+          saving={isSaving}
+          onClose={closeModal}
+          onSave={(input) => { void saveRule(input); }}
+          onDelete={() => { void removeRule(); }}
+        />
+      )}
     </section>
   );
 }
