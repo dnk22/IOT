@@ -19,6 +19,7 @@ SOURCE_SCREENSHOT = DASHBOARD_DIR / "dashboard-overview.png"
 MQTT_CAPTURE = Path("/tmp/backend-mqtt-evidence.txt")
 DATABASE = ROOT / "database" / "iot-smart-room.db"
 API_URL = "http://127.0.0.1:3000/api/telemetry/latest"
+STATUS_URL = "http://127.0.0.1:3000/api/status"
 
 MONO_FONT = "/System/Library/Fonts/Menlo.ttc"
 SANS_FONT = "/System/Library/Fonts/Supplemental/Arial.ttf"
@@ -165,9 +166,16 @@ def terminal_image(title: str, subtitle: str, lines: list[str], output: Path) ->
 
 def prepare_evidence_images() -> None:
     mqtt_lines = MQTT_CAPTURE.read_text(encoding="utf-8").splitlines()
+    with urllib.request.urlopen(STATUS_URL, timeout=5) as response:
+        status = json.load(response)
+    mqtt_lines.insert(
+        2,
+        "Backend /api/status  "
+        f"mqttConnected={str(status['mqttConnected']).lower()}",
+    )
     terminal_image(
         "Backend MQTT · telemetry thực",
-        "Subscriber chỉ đọc · HiveMQ Cloud/TLS · thông tin xác thực đã được loại bỏ",
+        "Backend status + subscriber chỉ đọc · HiveMQ Cloud/TLS · thông tin xác thực đã loại bỏ",
         mqtt_lines,
         EVIDENCE_DIR / "backend-mqtt-log.png",
     )

@@ -5,7 +5,7 @@ skinparam backgroundColor white
 skinparam dpi 180
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 17
+skinparam defaultFontSize 22
 skinparam ArrowColor #0F766E
 skinparam componentBorderColor #0F766E
 skinparam componentBackgroundColor #ECFDF5
