@@ -1,0 +1,5 @@
+{
+  "name": "iot-btl-shared",
+  "private": true,
+  "type": "module"
+}

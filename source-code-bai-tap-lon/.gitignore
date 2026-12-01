@@ -1,0 +1,11 @@
+**/node_modules/
+**/dist/
+**/.pio/
+**/.env
+**/.env.local
+firmware/include/Secrets.h
+database/
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
