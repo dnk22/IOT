@@ -2,10 +2,8 @@ import type { Server } from "node:http";
 
 import { WebSocket, WebSocketServer } from "ws";
 
-import type { CommandAckPayload } from "../../../shared/src/types/mqtt.js";
 import type { StatusView } from "../repositories/statusRepository.js";
 import type { TelemetryView } from "../repositories/telemetryRepository.js";
-import type { AutomationView } from "../services/automationService.js";
 import { logger } from "../utils/logger.js";
 
 export class WebSocketHub {
@@ -31,13 +29,7 @@ export class WebSocketHub {
     this.broadcast({ type: "status", data });
   }
 
-  broadcastCommandAck(data: CommandAckPayload): void {
-    this.broadcast({ type: "commandAck", data });
-  }
 
-  broadcastAutomation(data: AutomationView): void {
-    this.broadcast({ type: "automation", data });
-  }
 
   close(): void {
     for (const client of this.server.clients) {

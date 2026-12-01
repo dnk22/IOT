@@ -101,17 +101,6 @@ export class DevicePresenceService {
       wifiRssiDbm: persisted?.wifiRssiDbm ?? null,
       uptimeMs: persisted?.uptimeMs ?? 0,
       firmwareVersion: persisted?.firmwareVersion ?? null,
-      fanOn: persisted?.fanOn ?? null,
-      buzzerOn: persisted?.buzzerOn ?? null,
-      fanSource: persisted?.fanSource ?? null,
-      buzzerSource: persisted?.buzzerSource ?? null,
-      fanActiveRuleId: persisted?.fanActiveRuleId ?? null,
-      buzzerActiveRuleId: persisted?.buzzerActiveRuleId ?? null,
-      automationConfigVersion: persisted?.automationConfigVersion ?? 0,
-      automationEnabled: persisted?.automationEnabled ?? false,
-      fanManualOverride: persisted?.fanManualOverride ?? false,
-      buzzerManualOverride: persisted?.buzzerManualOverride ?? false,
-      ruleStates: persisted?.ruleStates ?? [],
       lastSeenAtMs,
     };
   }

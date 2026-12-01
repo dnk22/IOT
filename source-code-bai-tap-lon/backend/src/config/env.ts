@@ -38,10 +38,10 @@ function positiveInteger(name: string, fallback: number): number {
 
 export function loadConfig(): AppConfig {
   const databasePath =
-    process.env.DATABASE_PATH?.trim() || "../database/iot-smart-room.db";
+    process.env.DATABASE_PATH?.trim() || "../database/iot-btl.db";
   const deviceId = process.env.DEVICE_ID?.trim() || "esp32_01";
   const mqttClientId =
-    process.env.MQTT_CLIENT_ID?.trim() || "iot-smart-room-backend";
+    process.env.MQTT_CLIENT_ID?.trim() || "iot-btl-backend";
 
   if (mqttClientId === `${deviceId}-client`) {
     throw new Error("MQTT_CLIENT_ID must differ from the ESP32 client ID");

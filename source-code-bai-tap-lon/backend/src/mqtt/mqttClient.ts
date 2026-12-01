@@ -2,8 +2,6 @@ import { connect, type IClientOptions, type MqttClient } from "mqtt";
 
 import {
   availabilityTopic,
-  commandAckTopic,
-  configAckTopic,
   statusTopic,
   telemetryTopic,
 } from "../../../shared/src/constants/topics.js";
@@ -16,8 +14,6 @@ export interface MqttHandlers {
   availability: MqttMessageHandler;
   telemetry: MqttMessageHandler;
   status: MqttMessageHandler;
-  commandAck: MqttMessageHandler;
-  configAck: MqttMessageHandler;
 }
 
 export interface MqttPresenceObserver {
@@ -33,8 +29,6 @@ export function createMqttClient(
   const availability = availabilityTopic(config.deviceId);
   const telemetry = telemetryTopic(config.deviceId);
   const status = statusTopic(config.deviceId);
-  const commandAck = commandAckTopic(config.deviceId);
-  const configAck = configAckTopic(config.deviceId);
   const options: IClientOptions = {
     clientId: config.mqttClientId,
     username: config.mqttUsername,
@@ -59,7 +53,7 @@ export function createMqttClient(
     logger.info("[MQTT] Connected.");
     presenceObserver.setMqttConnected(true);
     client.subscribe(
-      [availability, telemetry, status, commandAck, configAck],
+      [availability, telemetry, status],
       { qos: 0 },
       (error) => {
         if (error) {
@@ -67,7 +61,7 @@ export function createMqttClient(
           return;
         }
         logger.info(
-          `[MQTT] Subscribed to ${availability}, ${telemetry}, ${status}, ${commandAck}, and ${configAck}.`,
+          `[MQTT] Subscribed to ${availability}, ${telemetry}, ${status}.`,
         );
       },
     );
@@ -82,10 +76,6 @@ export function createMqttClient(
         validDeviceActivity = handlers.telemetry(topic, payload);
       } else if (topic === status) {
         handlers.status(topic, payload);
-      } else if (topic === commandAck) {
-        validDeviceActivity = handlers.commandAck(topic, payload);
-      } else if (topic === configAck) {
-        validDeviceActivity = handlers.configAck(topic, payload);
       } else {
         logger.warn(`[MQTT] Unexpected topic dropped: ${topic}`);
       }

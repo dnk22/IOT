@@ -1,14 +1,14 @@
 {
-  "name": "iot-smart-room-backend",
+  "name": "iot-btl-backend",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx scripts/resetTelemetry.ts && tsx watch src/index.ts",
+    "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/backend/src/index.js",
     "typecheck": "tsc --noEmit",
-    "verify": "tsc && node dist/backend/scripts/smoke.js"
+    "verify": "npm run typecheck"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",

@@ -7,8 +7,7 @@ import type { MqttMessageHandler } from "./telemetryHandler.js";
 export function createAvailabilityHandler(
   deviceId: string,
   presenceService: DevicePresenceService,
-  now: () => number = Date.now,
-  onOnline?: () => void,
+  now: () => number = Date.now
 ): MqttMessageHandler {
   const expectedTopic = availabilityTopic(deviceId);
   return (topic, payload) => {
@@ -25,7 +24,6 @@ export function createAvailabilityHandler(
       value === "online" ? "ONLINE" : "OFFLINE",
       now(),
     );
-    if (value === "online") onOnline?.();
     logger.info(`[Availability] Device ${value}.`);
     return true;
   };
