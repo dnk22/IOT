@@ -47,7 +47,7 @@ export function TemperatureChart({ data, showEma }: TemperatureChartProps) {
             <YAxis domain={yDomain} tickCount={5} tickFormatter={(value: number) => `${value}°`} tick={{ fill: '#869397', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
             <Tooltip cursor={{ stroke: 'rgba(76, 215, 246, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="temperature" showEma={showEma} />} />
             <Area type="monotone" dataKey="temperatureC" name="Raw" connectNulls={false} stroke="#4cd7f6" strokeWidth={2.5} fill="url(#temperatureFill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
-            {showEma && <Line type="monotone" dataKey="temperatureEma" name="EMA" connectNulls={false} stroke="#e5b7ff" strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />}
+            {showEma && <Line type="monotone" dataKey="temperatureEma" name="EMA" connectNulls={false} stroke="#94a3b8" strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="5 5" dot={false} activeDot={false} isAnimationActive={false} />}
           </AreaChart>
         </ResponsiveContainer>
       </div>

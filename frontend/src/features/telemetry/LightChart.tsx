@@ -46,7 +46,7 @@ export function LightChart({ data, showEma }: LightChartProps) {
             <YAxis domain={yDomain} tickCount={5} tick={{ fill: '#869397', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
             <Tooltip cursor={{ stroke: 'rgba(255, 185, 95, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="light" showEma={showEma} />} />
             <Area type="stepAfter" dataKey="lightRaw" name="Raw" stroke="#ffb95f" strokeWidth={2} fill="url(#lightFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
-            {showEma && <Line type="monotone" dataKey="lightEma" name="EMA" stroke="#e5b7ff" strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />}
+            {showEma && <Line type="monotone" dataKey="lightEma" name="EMA" stroke="#94a3b8" strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="5 5" dot={false} activeDot={false} isAnimationActive={false} />}
           </AreaChart>
         </ResponsiveContainer>
       </div>

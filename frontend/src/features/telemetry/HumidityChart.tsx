@@ -46,7 +46,7 @@ export function HumidityChart({ data, showEma }: HumidityChartProps) {
             <YAxis domain={yDomain} tickCount={5} tickFormatter={(value: number) => `${value}%`} tick={{ fill: '#869397', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
             <Tooltip cursor={{ stroke: 'rgba(78, 222, 163, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="humidity" showEma={showEma} />} />
             <Area type="monotone" dataKey="humidityPct" name="Raw" connectNulls={false} stroke="#4edea3" strokeWidth={2} fill="url(#humidityFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
-            {showEma && <Line type="monotone" dataKey="humidityEma" name="EMA" connectNulls={false} stroke="#e5b7ff" strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />}
+            {showEma && <Line type="monotone" dataKey="humidityEma" name="EMA" connectNulls={false} stroke="#94a3b8" strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="5 5" dot={false} activeDot={false} isAnimationActive={false} />}
           </AreaChart>
         </ResponsiveContainer>
       </div>
