@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx scripts/resetTelemetry.ts && tsx watch src/index.ts",
+    "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/backend/src/index.js",
     "typecheck": "tsc --noEmit",
-    "verify": "tsc && node dist/backend/scripts/smoke.js"
+    "verify": "tsc && node dist/backend/scripts/smoke.js",
+    "reset:telemetry": "tsx scripts/resetTelemetry.ts"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
