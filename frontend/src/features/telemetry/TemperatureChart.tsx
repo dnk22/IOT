@@ -6,9 +6,10 @@ import { TelemetryChartTooltip } from './TelemetryChartTooltip';
 interface TemperatureChartProps {
   data: TelemetryHistoryPoint[];
   showEma: boolean;
+  offline: boolean;
 }
 
-export function TemperatureChart({ data, showEma }: TemperatureChartProps) {
+export function TemperatureChart({ data, showEma, offline }: TemperatureChartProps) {
   const values = data.map((point) => showEma ? point.temperatureEma : point.temperatureC);
   const stats = getChartStats(values);
   const yDomain = getAdaptiveYAxisDomain(values, {
@@ -18,21 +19,23 @@ export function TemperatureChart({ data, showEma }: TemperatureChartProps) {
     tickSize: 0.5,
     fallback: [20, 40],
   });
+  const latestLabel = offline ? (showEma ? 'EMA cuối' : 'Dữ liệu cuối') : (showEma ? 'EMA gần nhất' : 'Hiện tại');
 
   return (
-    <article className="chart-card border-primary/20">
+    <article className={`chart-card border-primary/20 ${offline ? 'opacity-75' : ''}`}>
       <div className="chart-header">
         <div>
           <h3 className="chart-title"><span className="chart-dot bg-primary" />Nhiệt độ (°C)</h3>
           <p className="chart-stats">
-            {showEma ? 'EMA gần nhất' : 'Hiện tại'}: <strong className="text-primary">{formatStat(stats.current)}°C</strong>
+            {latestLabel}: <strong className="text-primary">{formatStat(stats.current)}°C</strong>
             {' · '}Trung bình: {formatStat(stats.average)}°C
             {' · '}Thấp nhất: {formatStat(stats.min)}°C
             {' · '}Cao nhất: {formatStat(stats.max)}°C
           </p>
         </div>
       </div>
-      <div className="h-64 w-full sm:h-72" aria-label={`Biểu đồ nhiệt độ ${showEma ? 'EMA' : 'Raw'} thời gian thực`}>
+      <div className="relative h-64 w-full sm:h-72" aria-label={`Biểu đồ nhiệt độ ${showEma ? 'EMA' : 'Raw'}${offline ? ' từ dữ liệu cuối' : ' thời gian thực'}`}>
+        {offline && <span className="pointer-events-none absolute right-2 top-1 z-10 rounded bg-surface-high/95 px-2 py-1 font-mono text-[8px] text-tertiary">DỮ LIỆU ĐÃ DỪNG</span>}
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 18, right: 12, left: -12, bottom: 0 }}>
             <defs>

@@ -69,9 +69,10 @@ export default function App() {
             device={deviceStatus}
             telemetryError={telemetryError}
             controlsVisible={controlsVisible}
+            offline={deviceStatus?.online === false}
           />
           <Suspense fallback={<LoadingState />}>
-            <SensorHistory />
+            <SensorHistory offline={deviceStatus?.online === false} />
           </Suspense>
         </DashboardLayout>
       </div>

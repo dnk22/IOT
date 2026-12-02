@@ -11,6 +11,7 @@ interface SensorCardsProps {
   device: DeviceStatus | null;
   telemetryError: string | null;
   controlsVisible: boolean;
+  offline: boolean;
 }
 
 export function SensorCards({
@@ -18,6 +19,7 @@ export function SensorCards({
   device,
   telemetryError,
   controlsVisible,
+  offline,
 }: SensorCardsProps) {
   return (
     <section aria-label="Trạng thái thời gian thực">
@@ -32,9 +34,21 @@ export function SensorCards({
           ema={telemetry?.temperatureEma ?? null}
           valid={telemetry?.dhtValid ?? false}
           receivedAtMs={telemetry?.receivedAtMs ?? null}
+          offline={offline}
         />
-        <HumidityCard value={telemetry?.humidityPct ?? null} ema={telemetry?.humidityEma ?? null} valid={telemetry?.dhtValid ?? false} />
-        <LightCard value={telemetry?.lightRaw ?? null} ema={telemetry?.lightEma ?? null} />
+        <HumidityCard
+          value={telemetry?.humidityPct ?? null}
+          ema={telemetry?.humidityEma ?? null}
+          valid={telemetry?.dhtValid ?? false}
+          receivedAtMs={telemetry?.receivedAtMs ?? null}
+          offline={offline}
+        />
+        <LightCard
+          value={telemetry?.lightRaw ?? null}
+          ema={telemetry?.lightEma ?? null}
+          receivedAtMs={telemetry?.receivedAtMs ?? null}
+          offline={offline}
+        />
         {controlsVisible && <FanStatusCard enabled={device?.fanOn ?? null} />}
         {controlsVisible && <BuzzerStatusCard enabled={device?.buzzerOn ?? null} />}
       </div>

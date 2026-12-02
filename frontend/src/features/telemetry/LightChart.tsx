@@ -6,9 +6,10 @@ import { TelemetryChartTooltip } from './TelemetryChartTooltip';
 interface LightChartProps {
   data: TelemetryHistoryPoint[];
   showEma: boolean;
+  offline: boolean;
 }
 
-export function LightChart({ data, showEma }: LightChartProps) {
+export function LightChart({ data, showEma, offline }: LightChartProps) {
   const values = data.map((point) => showEma ? point.lightEma : point.lightRaw);
   const stats = getChartStats(values);
   const yDomain = getAdaptiveYAxisDomain(values, {
@@ -18,20 +19,22 @@ export function LightChart({ data, showEma }: LightChartProps) {
     tickSize: 50,
     fallback: [0, 4095],
   });
+  const latestLabel = offline ? (showEma ? 'EMA cuối' : 'Dữ liệu cuối') : (showEma ? 'EMA gần nhất' : 'Hiện tại');
 
   return (
-    <article className="chart-card">
+    <article className={`chart-card ${offline ? 'opacity-75' : ''}`}>
       <div className="chart-header">
         <div>
           <h3 className="chart-title"><span className="chart-dot bg-tertiary" />Ánh sáng (ADC)</h3>
           <p className="chart-stats">
-            {showEma ? 'EMA gần nhất' : 'Hiện tại'}: <strong className="text-tertiary">{formatStat(stats.current, 0)} ADC</strong>
+            {latestLabel}: <strong className="text-tertiary">{formatStat(stats.current, 0)} ADC</strong>
             {' · '}Thấp nhất: {formatStat(stats.min, 0)}
             {' · '}Cao nhất: {formatStat(stats.max, 0)}
           </p>
         </div>
       </div>
-      <div className="h-44 w-full" aria-label={`Biểu đồ ánh sáng ${showEma ? 'EMA' : 'Raw'} thời gian thực`}>
+      <div className="relative h-44 w-full" aria-label={`Biểu đồ ánh sáng ${showEma ? 'EMA' : 'Raw'}${offline ? ' từ dữ liệu cuối' : ' thời gian thực'}`}>
+        {offline && <span className="pointer-events-none absolute right-2 top-1 z-10 rounded bg-surface-high/95 px-2 py-1 font-mono text-[8px] text-tertiary">DỮ LIỆU ĐÃ DỪNG</span>}
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
             <defs>
