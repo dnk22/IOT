@@ -13,11 +13,12 @@ interface LightCardProps {
   value: number | null;
   ema: number | null;
   level: LightLevel | null;
+  showSemanticLevel: boolean;
   receivedAtMs: number | null;
   offline: boolean;
 }
 
-export function LightCard({ value, ema, level, receivedAtMs, offline }: LightCardProps) {
+export function LightCard({ value, ema, level, showSemanticLevel, receivedAtMs, offline }: LightCardProps) {
   return (
     <article className={`metric-card ${offline ? 'border-tertiary/30 opacity-75' : ''}`}>
       <div className="metric-heading">
@@ -30,14 +31,23 @@ export function LightCard({ value, ema, level, receivedAtMs, offline }: LightCar
         )}
       </div>
       <div className="mt-4">
-        <span className="metric-value">
-          {level ? `${lightLevelLabels[level]} (${value ?? '--'} ADC)` : '--'}
-        </span>
+        {showSemanticLevel ? (
+          <span className="metric-value">
+            {level ? `${lightLevelLabels[level]} (${value ?? '--'} ADC)` : '--'}
+          </span>
+        ) : (
+          <div className="flex items-baseline gap-1.5">
+            <span className="metric-value">{value ?? '--'}</span>
+            <span className="metric-unit">ADC</span>
+          </div>
+        )}
       </div>
       <div className="metric-footer">
         <span className="rounded bg-surface-lowest px-1.5 py-0.5 text-outline">
           {offline ? `Dữ liệu cuối: ${formatClockTime(receivedAtMs)} · ` : ''}
-          EMA: {ema === null ? '--' : ema.toFixed(0)}
+          {showSemanticLevel
+            ? `EMA: ${ema === null ? '--' : ema.toFixed(0)}`
+            : `Trung bình: ${ema === null ? '--' : ema.toFixed(0)} · 0–4095`}
         </span>
       </div>
     </article>
