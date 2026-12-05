@@ -30,12 +30,14 @@ export function LightCard({ value, ema, level, receivedAtMs, offline }: LightCar
         )}
       </div>
       <div className="mt-4">
-        <span className="metric-value">{level ? lightLevelLabels[level] : '--'}</span>
+        <span className="metric-value">
+          {level ? `${lightLevelLabels[level]} (${value ?? '--'} ADC)` : '--'}
+        </span>
       </div>
       <div className="metric-footer">
         <span className="rounded bg-surface-lowest px-1.5 py-0.5 text-outline">
           {offline ? `Dữ liệu cuối: ${formatClockTime(receivedAtMs)} · ` : ''}
-          ADC: {value ?? '--'} · EMA: {ema === null ? '--' : ema.toFixed(0)}
+          EMA: {ema === null ? '--' : ema.toFixed(0)}
         </span>
       </div>
     </article>
