@@ -37,7 +37,7 @@ export default {
         panel: 'var(--shadow-panel)',
         cyan: 'var(--shadow-cyan)',
         emerald: 'var(--shadow-emerald)',
-        error: 'var(--shadow-error)',
+        'error-glow': 'var(--shadow-error)',
         'status-primary': 'var(--shadow-status-primary)',
         'status-secondary': 'var(--shadow-status-secondary)',
       },

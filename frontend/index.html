@@ -10,7 +10,7 @@
         const storedTheme = localStorage.getItem('iot-smart-room.theme');
         if (storedTheme === 'light') {
           document.documentElement.dataset.theme = 'light';
-          document.querySelector('meta[name="theme-color"]').content = '#f3f7fb';
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f3f7fb');
         }
       } catch {
         // Dark mode remains the default when storage is unavailable.

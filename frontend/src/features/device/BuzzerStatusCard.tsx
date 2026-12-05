@@ -4,7 +4,7 @@ interface BuzzerStatusCardProps {
 
 export function BuzzerStatusCard({ enabled }: BuzzerStatusCardProps) {
   return (
-    <article className={`metric-card ${enabled === true ? 'border-error/40 shadow-error' : ''}`}>
+    <article className={`metric-card ${enabled === true ? 'border-error/40 shadow-error-glow' : ''}`}>
       <div className="metric-heading">
         <span className={`material-symbols-outlined text-[19px] ${enabled ? 'text-error' : 'text-outline'}`} aria-hidden="true">{enabled ? 'volume_up' : 'volume_off'}</span>
         <span>Còi</span>
