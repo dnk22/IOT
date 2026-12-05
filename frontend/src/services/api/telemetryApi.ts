@@ -1,8 +1,16 @@
-import { MAX_CHART_POINTS, type TelemetryHistoryPoint, type TelemetryReading } from '../../types/telemetry';
+import { MAX_CHART_POINTS, type LightLevel, type TelemetryHistoryPoint, type TelemetryReading } from '../../types/telemetry';
 import { ApiError, isRecord, requestJson } from './client';
 
 function isNullableFiniteNumber(value: unknown): value is number | null {
   return value === null || (typeof value === 'number' && Number.isFinite(value));
+}
+
+function isLightLevel(value: unknown): value is LightLevel {
+  return value === 'VERY_BRIGHT' ||
+    value === 'BRIGHT' ||
+    value === 'NORMAL' ||
+    value === 'DARK' ||
+    value === 'VERY_DARK';
 }
 
 export function parseTelemetry(value: unknown): TelemetryReading {
@@ -17,6 +25,7 @@ export function parseTelemetry(value: unknown): TelemetryReading {
     !isNullableFiniteNumber(value.temperatureEma) ||
     !isNullableFiniteNumber(value.humidityEma) ||
     !isNullableFiniteNumber(value.lightEma) ||
+    !isLightLevel(value.lightLevel) ||
     typeof value.dhtValid !== 'boolean' ||
     typeof value.uptimeMs !== 'number' ||
     !Number.isFinite(value.uptimeMs) ||

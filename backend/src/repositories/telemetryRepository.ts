@@ -1,6 +1,7 @@
 import type Database from "better-sqlite3";
 
 import type { SqliteDatabase } from "../database/database.js";
+import { classifyLightLevel, type LightLevel } from "../processing/lightLevel.js";
 
 export interface TelemetryRecord {
   deviceId: string;
@@ -23,6 +24,7 @@ export interface TelemetryView {
   temperatureEma: number | null;
   humidityEma: number | null;
   lightEma: number;
+  lightLevel: LightLevel;
   dhtValid: boolean;
   uptimeMs: number;
   receivedAtMs: number;
@@ -99,6 +101,7 @@ function mapTelemetryRow(row: TelemetryRow): TelemetryView {
     temperatureEma: row.temperature_ema,
     humidityEma: row.humidity_ema,
     lightEma: row.light_ema,
+    lightLevel: classifyLightLevel(row.light_ema),
     dhtValid: row.dht_valid === 1,
     uptimeMs: row.uptime_ms,
     receivedAtMs: row.received_at_ms,

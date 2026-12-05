@@ -1,3 +1,5 @@
+export type LightLevel = 'VERY_BRIGHT' | 'BRIGHT' | 'NORMAL' | 'DARK' | 'VERY_DARK';
+
 export interface TelemetryReading {
   temperatureC: number | null;
   humidityPct: number | null;
@@ -5,6 +7,7 @@ export interface TelemetryReading {
   temperatureEma: number | null;
   humidityEma: number | null;
   lightEma: number | null;
+  lightLevel: LightLevel;
   dhtValid: boolean;
   uptimeMs: number;
   receivedAtMs: number;

@@ -1,5 +1,6 @@
 import type { TelemetryPayload } from "../../../shared/src/types/mqtt.js";
 
+import { classifyLightLevel } from "../processing/lightLevel.js";
 import type { TelemetryProcessor } from "../processing/telemetryProcessor.js";
 import type {
   TelemetryRecord,
@@ -117,6 +118,7 @@ export class TelemetryService {
       temperatureEma: record.temperatureEma,
       humidityEma: record.humidityEma,
       lightEma: record.lightEma,
+      lightLevel: classifyLightLevel(record.lightEma),
       dhtValid: record.dhtValid,
       uptimeMs: record.uptimeMs,
       receivedAtMs: record.receivedAtMs,

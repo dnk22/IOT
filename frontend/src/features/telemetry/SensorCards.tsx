@@ -46,6 +46,7 @@ export function SensorCards({
         <LightCard
           value={telemetry?.lightRaw ?? null}
           ema={telemetry?.lightEma ?? null}
+          level={telemetry?.lightLevel ?? null}
           receivedAtMs={telemetry?.receivedAtMs ?? null}
           offline={offline}
         />

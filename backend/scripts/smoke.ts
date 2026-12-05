@@ -24,6 +24,7 @@ import { createCommandAckHandler } from "../src/mqtt/handlers/commandAckHandler.
 import { createConfigAckHandler } from "../src/mqtt/handlers/configAckHandler.js";
 import { createAvailabilityHandler } from "../src/mqtt/handlers/availabilityHandler.js";
 import { createTelemetryHandler } from "../src/mqtt/handlers/telemetryHandler.js";
+import { classifyLightLevel } from "../src/processing/lightLevel.js";
 import { TelemetryProcessor } from "../src/processing/telemetryProcessor.js";
 import { StatusRepository } from "../src/repositories/statusRepository.js";
 import { TelemetryRepository } from "../src/repositories/telemetryRepository.js";
@@ -47,6 +48,17 @@ function approximatelyEqual(actual: number | null, expected: number): void {
 }
 
 try {
+  assert.equal(classifyLightLevel(0), "VERY_BRIGHT");
+  assert.equal(classifyLightLevel(799), "VERY_BRIGHT");
+  assert.equal(classifyLightLevel(800), "BRIGHT");
+  assert.equal(classifyLightLevel(1_599), "BRIGHT");
+  assert.equal(classifyLightLevel(1_600), "NORMAL");
+  assert.equal(classifyLightLevel(2_499), "NORMAL");
+  assert.equal(classifyLightLevel(2_500), "DARK");
+  assert.equal(classifyLightLevel(3_299), "DARK");
+  assert.equal(classifyLightLevel(3_300), "VERY_DARK");
+  assert.equal(classifyLightLevel(4_095), "VERY_DARK");
+
   // Reproduce the pre-manual-control table to verify additive migration.
   database.exec(`
     CREATE TABLE device_status (
@@ -111,6 +123,7 @@ try {
   assert.equal(first?.temperatureEma, 20);
   assert.equal(first?.humidityEma, 50);
   assert.equal(first?.lightEma, 1000);
+  assert.equal(first?.lightLevel, "BRIGHT");
 
   const telemetryHandler = createTelemetryHandler(deviceId, telemetryService);
   telemetryHandler(telemetryTopic(deviceId), Buffer.from("not-json"));
@@ -196,6 +209,7 @@ try {
   approximatelyEqual(afterRestart?.temperatureEma ?? null, 25.6);
   approximatelyEqual(afterRestart?.humidityEma ?? null, 55.6);
   approximatelyEqual(afterRestart?.lightEma ?? null, 2048);
+  assert.equal(afterRestart?.lightLevel, "NORMAL");
 
   const history = telemetryRepository.findHistory(deviceId, {
     fromMs: 1_500,
@@ -652,7 +666,7 @@ try {
   assert.ok(statusColumns.includes("automation_config_version"));
 
   console.log(
-    "Backend presence/LWT fallback, Automation CRUD/version/ACK, MQTT validation, control, EMA, recent telemetry, retention, and UPSERT smoke checks: PASS",
+    "Backend light classification, presence/LWT fallback, Automation CRUD/version/ACK, MQTT validation, control, EMA, recent telemetry, retention, and UPSERT smoke checks: PASS",
   );
 } finally {
   database.close();
