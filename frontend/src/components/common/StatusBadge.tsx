@@ -13,11 +13,11 @@ const tones = {
 };
 
 const dots = {
-  online: 'bg-secondary shadow-[0_0_8px_rgba(78,222,163,0.8)]',
+  online: 'bg-secondary shadow-status-secondary',
   warning: 'bg-tertiary',
   offline: 'bg-error',
   neutral: 'bg-outline',
-  cyan: 'bg-primary shadow-[0_0_8px_rgba(76,215,246,0.7)]',
+  cyan: 'bg-primary shadow-status-primary',
 };
 
 export function StatusBadge({ label, tone = 'neutral', pulse = false }: StatusBadgeProps) {

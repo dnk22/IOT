@@ -18,7 +18,7 @@ export function HumidityCard({ value, ema, valid, receivedAtMs, offline }: Humid
         {offline ? (
           <span className="ml-auto rounded border border-tertiary/35 bg-tertiary/10 px-1.5 py-0.5 text-[8px] text-tertiary">NGOẠI TUYẾN</span>
         ) : (
-          <span className={`ml-auto h-1.5 w-1.5 rounded-full ${available ? 'bg-secondary shadow-[0_0_8px_rgba(78,222,163,0.8)]' : 'bg-error'}`} />
+          <span className={`ml-auto h-1.5 w-1.5 rounded-full ${available ? 'bg-secondary shadow-status-secondary' : 'bg-error'}`} />
         )}
       </div>
       <div className="mt-4 flex items-baseline gap-1.5">

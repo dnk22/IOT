@@ -2,13 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+[data-theme='dark'] {
+  --surface: 11 19 38;
+  --surface-lowest: 6 14 32;
+  --surface-low: 19 27 46;
+  --surface-container: 23 31 51;
+  --surface-high: 34 42 61;
+  --surface-highest: 45 52 73;
+  --on-surface: 218 226 253;
+  --on-surface-variant: 188 201 205;
+  --outline: 134 147 151;
+  --outline-variant: 61 73 76;
+  --primary: 76 215 246;
+  --secondary: 78 222 163;
+  --tertiary: 255 185 95;
+  --error: 255 180 171;
+  --on-primary: 0 54 64;
+  --on-secondary: 0 56 36;
+  --primary-hover: 130 233 255;
+  --modal-surface: 12 21 39;
+  --code-surface: 8 16 30;
+  --panel-border: 255 255 255 / 0.07;
+  --page-accent: rgba(76, 215, 246, 0.045);
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --scrollbar-track: 6 14 32;
+  --scrollbar-thumb: 61 73 76;
+  --shadow-panel: 0 18px 45px -32px rgba(0, 0, 0, 0.9);
+  --shadow-cyan: 0 0 24px -8px rgba(76, 215, 246, 0.2);
+  --shadow-emerald: 0 0 18px -7px rgba(78, 222, 163, 0.34);
+  --shadow-error: 0 0 18px -7px rgba(255, 180, 171, 0.35);
+  --shadow-status-primary: 0 0 8px rgba(76, 215, 246, 0.7);
+  --shadow-status-secondary: 0 0 8px rgba(78, 222, 163, 0.8);
   color-scheme: dark;
   font-family: Geist, ui-sans-serif, system-ui, sans-serif;
-  background: #0b1326;
-  color: #dae2fd;
+  background: rgb(var(--surface));
+  color: rgb(var(--on-surface));
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+}
+
+[data-theme='light'] {
+  --surface: 243 247 251;
+  --surface-lowest: 255 255 255;
+  --surface-low: 248 250 252;
+  --surface-container: 238 243 248;
+  --surface-high: 229 235 242;
+  --surface-highest: 217 226 236;
+  --on-surface: 21 34 56;
+  --on-surface-variant: 83 97 113;
+  --outline: 115 129 144;
+  --outline-variant: 201 211 220;
+  --primary: 8 127 161;
+  --secondary: 21 128 92;
+  --tertiary: 169 97 0;
+  --error: 186 26 26;
+  --on-primary: 255 255 255;
+  --on-secondary: 255 255 255;
+  --primary-hover: 6 101 132;
+  --modal-surface: 255 255 255;
+  --code-surface: 238 243 248;
+  --panel-border: 115 129 144 / 0.22;
+  --page-accent: rgba(8, 127, 161, 0.04);
+  --chart-grid: rgba(83, 97, 113, 0.14);
+  --scrollbar-track: 229 235 242;
+  --scrollbar-thumb: 115 129 144;
+  --shadow-panel: 0 14px 35px -28px rgba(21, 34, 56, 0.35);
+  --shadow-cyan: 0 0 20px -10px rgba(8, 127, 161, 0.24);
+  --shadow-emerald: 0 0 16px -9px rgba(21, 128, 92, 0.24);
+  --shadow-error: 0 0 16px -9px rgba(186, 26, 26, 0.22);
+  --shadow-status-primary: 0 0 6px rgba(8, 127, 161, 0.35);
+  --shadow-status-secondary: 0 0 6px rgba(21, 128, 92, 0.35);
+  color-scheme: light;
 }
 
 * {
@@ -17,7 +82,7 @@
 
 html {
   min-width: 320px;
-  background: #0b1326;
+  background: rgb(var(--surface));
 }
 
 body {
@@ -25,8 +90,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 50% 0%, rgba(76, 215, 246, 0.045), transparent 32rem),
-    #0b1326;
+    radial-gradient(circle at 50% 0%, var(--page-accent), transparent 32rem),
+    rgb(var(--surface));
 }
 
 button,
@@ -65,11 +130,11 @@ button {
 
 @layer components {
   .panel {
-    @apply rounded-panel border border-white/[0.07] bg-surface-low shadow-panel;
+    @apply rounded-panel border border-panel-border bg-surface-low shadow-panel;
   }
 
   .metric-card {
-    @apply min-h-[118px] rounded-panel border border-white/[0.06] bg-surface-low p-3 shadow-panel transition-colors hover:border-outline-variant/60;
+    @apply min-h-[118px] rounded-panel border border-panel-border bg-surface-low p-3 shadow-panel transition-colors hover:border-outline-variant/60;
   }
 
   .metric-heading {
@@ -101,7 +166,7 @@ button {
   }
 
   .chart-card {
-    @apply min-w-0 overflow-hidden rounded-panel border border-white/[0.07] bg-surface-container p-3;
+    @apply min-w-0 overflow-hidden rounded-panel border border-panel-border bg-surface-container p-3;
   }
 
   .chart-header {
@@ -138,10 +203,10 @@ button {
 }
 
 ::-webkit-scrollbar-track {
-  background: #060e20;
+  background: rgb(var(--scrollbar-track));
 }
 
 ::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: #3d494c;
+  background: rgb(var(--scrollbar-thumb));
 }

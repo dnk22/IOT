@@ -40,15 +40,15 @@ export function TemperatureChart({ data, showEma, offline }: TemperatureChartPro
           <AreaChart data={data} margin={{ top: 18, right: 12, left: -12, bottom: 0 }}>
             <defs>
               <linearGradient id="temperatureFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="10%" stopColor="#4cd7f6" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#4cd7f6" stopOpacity={0} />
+                <stop offset="10%" stopColor="rgb(var(--primary))" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="rgb(var(--primary))" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis dataKey="receivedAtMs" type="number" scale="time" domain={['dataMin', 'dataMax']} hide />
-            <YAxis domain={yDomain} tickCount={5} tickFormatter={(value: number) => `${value}°`} tick={{ fill: '#869397', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
-            <Tooltip cursor={{ stroke: 'rgba(76, 215, 246, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="temperature" showEma={showEma} />} />
-            <Area key={showEma ? 'ema' : 'raw'} type="monotone" dataKey={showEma ? 'temperatureEma' : 'temperatureC'} name={showEma ? 'EMA' : 'Raw'} connectNulls={false} stroke="#4cd7f6" strokeWidth={2.5} fill="url(#temperatureFill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
+            <YAxis domain={yDomain} tickCount={5} tickFormatter={(value: number) => `${value}°`} tick={{ fill: 'rgb(var(--outline))', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
+            <Tooltip cursor={{ stroke: 'rgb(var(--primary) / 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="temperature" showEma={showEma} />} />
+            <Area key={showEma ? 'ema' : 'raw'} type="monotone" dataKey={showEma ? 'temperatureEma' : 'temperatureC'} name={showEma ? 'EMA' : 'Raw'} connectNulls={false} stroke="rgb(var(--primary))" strokeWidth={2.5} fill="url(#temperatureFill)" dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

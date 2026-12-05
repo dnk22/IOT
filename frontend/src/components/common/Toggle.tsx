@@ -20,7 +20,7 @@ export function Toggle({ checked, onChange, label, disabled = false }: TogglePro
     >
       <span
         className={`absolute left-0 top-0.5 h-[18px] w-[18px] rounded-full shadow transition-transform ${
-          checked ? 'translate-x-[20px] bg-[#003824]' : 'translate-x-0.5 bg-outline'
+          checked ? 'translate-x-[20px] bg-on-secondary' : 'translate-x-0.5 bg-outline'
         }`}
       />
     </button>

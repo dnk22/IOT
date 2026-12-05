@@ -39,15 +39,15 @@ export function LightChart({ data, showEma, offline }: LightChartProps) {
           <AreaChart data={data} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
             <defs>
               <linearGradient id="lightFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="10%" stopColor="#ffb95f" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="#ffb95f" stopOpacity={0} />
+                <stop offset="10%" stopColor="rgb(var(--tertiary))" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="rgb(var(--tertiary))" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis dataKey="receivedAtMs" type="number" scale="time" domain={['dataMin', 'dataMax']} hide />
-            <YAxis domain={yDomain} tickCount={5} tick={{ fill: '#869397', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
-            <Tooltip cursor={{ stroke: 'rgba(255, 185, 95, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="light" showEma={showEma} />} />
-            <Area key={showEma ? 'ema' : 'raw'} type={showEma ? 'monotone' : 'stepAfter'} dataKey={showEma ? 'lightEma' : 'lightRaw'} name={showEma ? 'EMA' : 'Raw'} connectNulls={false} stroke="#ffb95f" strokeWidth={2} fill="url(#lightFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
+            <YAxis domain={yDomain} tickCount={5} tick={{ fill: 'rgb(var(--outline))', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
+            <Tooltip cursor={{ stroke: 'rgb(var(--tertiary) / 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="light" showEma={showEma} />} />
+            <Area key={showEma ? 'ema' : 'raw'} type={showEma ? 'monotone' : 'stepAfter'} dataKey={showEma ? 'lightEma' : 'lightRaw'} name={showEma ? 'EMA' : 'Raw'} connectNulls={false} stroke="rgb(var(--tertiary))" strokeWidth={2} fill="url(#lightFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

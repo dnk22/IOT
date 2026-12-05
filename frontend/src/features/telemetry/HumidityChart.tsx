@@ -39,15 +39,15 @@ export function HumidityChart({ data, showEma, offline }: HumidityChartProps) {
           <AreaChart data={data} margin={{ top: 12, right: 8, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id="humidityFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="10%" stopColor="#4edea3" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="#4edea3" stopOpacity={0} />
+                <stop offset="10%" stopColor="rgb(var(--secondary))" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="rgb(var(--secondary))" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis dataKey="receivedAtMs" type="number" scale="time" domain={['dataMin', 'dataMax']} hide />
-            <YAxis domain={yDomain} tickCount={5} tickFormatter={(value: number) => `${value}%`} tick={{ fill: '#869397', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
-            <Tooltip cursor={{ stroke: 'rgba(78, 222, 163, 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="humidity" showEma={showEma} />} />
-            <Area key={showEma ? 'ema' : 'raw'} type="monotone" dataKey={showEma ? 'humidityEma' : 'humidityPct'} name={showEma ? 'EMA' : 'Raw'} connectNulls={false} stroke="#4edea3" strokeWidth={2} fill="url(#humidityFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
+            <YAxis domain={yDomain} tickCount={5} tickFormatter={(value: number) => `${value}%`} tick={{ fill: 'rgb(var(--outline))', fontSize: 9, fontFamily: 'JetBrains Mono' }} tickLine={false} axisLine={false} />
+            <Tooltip cursor={{ stroke: 'rgb(var(--secondary) / 0.35)', strokeWidth: 1 }} content={<TelemetryChartTooltip sensor="humidity" showEma={showEma} />} />
+            <Area key={showEma ? 'ema' : 'raw'} type="monotone" dataKey={showEma ? 'humidityEma' : 'humidityPct'} name={showEma ? 'EMA' : 'Raw'} connectNulls={false} stroke="rgb(var(--secondary))" strokeWidth={2} fill="url(#humidityFill)" dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

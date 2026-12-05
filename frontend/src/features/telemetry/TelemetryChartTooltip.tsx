@@ -46,15 +46,12 @@ export function TelemetryChartTooltip({ sensor, showEma, active, payload }: Tele
   }
 
   return (
-    <div
-      className="rounded border px-3 py-2 font-mono text-[11px] shadow-lg"
-      style={{ background: '#171f33', borderColor: '#3d494c', color: '#d5e2e5' }}
-    >
-      <p className="mb-2 border-b border-white/10 pb-1 text-[10px] text-slate-400">
+    <div className="rounded border border-outline-variant bg-surface-high px-3 py-2 font-mono text-[11px] text-on-surface shadow-panel">
+      <p className="mb-2 border-b border-outline-variant/45 pb-1 text-[10px] text-on-surface-variant">
         {formatChartTooltipTime(point.receivedAtMs)}
       </p>
       <div className="flex items-center justify-between gap-5">
-        <span className="text-slate-400">{showEma ? 'EMA (xu hướng)' : 'Giá trị gốc'}</span>
+        <span className="text-on-surface-variant">{showEma ? 'EMA (xu hướng)' : 'Giá trị gốc'}</span>
         <strong>{formatValue(showEma ? ema : raw, unit, digits)}</strong>
       </div>
     </div>

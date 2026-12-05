@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="vi" class="dark">
+<html lang="vi" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1326" />
     <meta name="description" content="Giao diện giám sát IoT Smart Room" />
+    <script>
+      try {
+        const storedTheme = localStorage.getItem('iot-smart-room.theme');
+        if (storedTheme === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f3f7fb';
+        }
+      } catch {
+        // Dark mode remains the default when storage is unavailable.
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

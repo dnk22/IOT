@@ -27,7 +27,7 @@ export function LightCard({ value, ema, level, showSemanticLevel, receivedAtMs, 
         {offline ? (
           <span className="ml-auto rounded border border-tertiary/35 bg-tertiary/10 px-1.5 py-0.5 text-[8px] text-tertiary">NGOẠI TUYẾN</span>
         ) : (
-          <span className={`ml-auto h-1.5 w-1.5 rounded-full ${value === null ? 'bg-error' : 'bg-secondary shadow-[0_0_8px_rgba(78,222,163,0.8)]'}`} />
+          <span className={`ml-auto h-1.5 w-1.5 rounded-full ${value === null ? 'bg-error' : 'bg-secondary shadow-status-secondary'}`} />
         )}
       </div>
       <div className="mt-4">

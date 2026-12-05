@@ -199,7 +199,7 @@ export function AutomationRuleModal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[720px] flex-col overflow-hidden rounded-panel border border-primary/40 bg-[#0c1527] shadow-cyan"
+        className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[720px] flex-col overflow-hidden rounded-panel border border-primary/40 bg-modal-surface shadow-cyan"
       >
         <header className="flex items-center justify-between border-b border-outline-variant/45 bg-surface-high/80 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -350,7 +350,7 @@ export function AutomationRuleModal({
                     {selectedActuator.actions.map((state) => {
                       const selected = draft.actionState === state;
                       const buttonClass = 'control-button min-h-8 py-1.5 ' +
-                        (selected ? 'bg-secondary text-[#003824]' : 'text-on-surface-variant hover:bg-surface-high');
+                        (selected ? 'bg-secondary text-on-secondary' : 'text-on-surface-variant hover:bg-surface-high');
                       return (
                         <button key={state} type="button" disabled={saving} aria-pressed={selected} onClick={() => setDraft((current) => ({ ...current, actionState: state }))} className={buttonClass}>
                           <span className="material-symbols-outlined text-[15px]" aria-hidden="true">{state === 'ON' ? 'power_settings_new' : 'power_off'}</span>
@@ -375,7 +375,7 @@ export function AutomationRuleModal({
                 <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">terminal</span>
                 Xem trước quy tắc (biểu thức logic)
               </span>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded border border-primary/20 bg-[#08101e] px-3 py-2 font-mono text-[11px]">
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded border border-primary/20 bg-code-surface px-3 py-2 font-mono text-[11px]">
                 <strong className="text-primary">NẾU</strong>
                 <span className="text-on-surface">{selectedSensor.label}</span>
                 <span className="text-primary">{draft.operator}</span>
@@ -398,7 +398,7 @@ export function AutomationRuleModal({
             ) : <span />}
             <div className="grid grid-cols-2 gap-2">
               <button type="button" disabled={saving} onClick={onClose} className="control-button border border-outline-variant/55 px-4 text-on-surface-variant hover:bg-surface-container hover:text-on-surface disabled:opacity-45">Hủy</button>
-              <button type="submit" disabled={saving} className="control-button bg-primary px-4 text-[#003640] shadow-cyan hover:bg-[#82e9ff] disabled:opacity-45">
+              <button type="submit" disabled={saving} className="control-button bg-primary px-4 text-on-primary shadow-cyan hover:bg-primary-hover disabled:opacity-45">
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">save</span>
                 {saving ? 'Đang lưu...' : mode === 'create' ? 'Lưu quy tắc' : 'Lưu thay đổi'}
               </button>

@@ -1,17 +1,22 @@
 import type { DeviceStatus } from '../../types/device';
 import { StatusBadge } from '../common/StatusBadge';
 import { Toggle } from '../common/Toggle';
+import type { Theme } from '../../hooks/useTheme';
 
 interface DashboardHeaderProps {
   status: DeviceStatus | null;
   controlsVisible: boolean;
   onControlsVisibleChange: (visible: boolean) => void;
+  theme: Theme;
+  onThemeToggle: () => void;
 }
 
 export function DashboardHeader({
   status,
   controlsVisible,
   onControlsVisibleChange,
+  theme,
+  onThemeToggle,
 }: DashboardHeaderProps) {
   const presence = status?.presence ?? 'UNKNOWN';
   const deviceOnline = presence === 'ONLINE';
@@ -80,14 +85,27 @@ export function DashboardHeader({
           </section>
         </div>
 
-        <label className="flex shrink-0 items-center gap-2 self-end font-mono text-[10px] tracking-wide text-on-surface-variant xl:self-auto">
-          <span>Hiện khu vực điều khiển</span>
-          <Toggle
-            checked={controlsVisible}
-            onChange={onControlsVisibleChange}
-            label="Hiện khu vực điều khiển thủ công và tự động hóa"
-          />
-        </label>
+        <div className="flex shrink-0 items-center gap-2 self-end xl:self-auto">
+          <label className="flex items-center gap-2 font-mono text-[10px] tracking-wide text-on-surface-variant">
+            <span>Hiện khu vực điều khiển</span>
+            <Toggle
+              checked={controlsVisible}
+              onChange={onControlsVisibleChange}
+              label="Hiện khu vực điều khiển thủ công và tự động hóa"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={onThemeToggle}
+            aria-label={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            title={theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+            className="flex h-9 w-9 items-center justify-center rounded border border-outline-variant/55 bg-surface-container text-on-surface-variant transition-colors hover:border-primary/60 hover:bg-surface-high hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+              {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+            </span>
+          </button>
+        </div>
       </div>
     </header>
   );

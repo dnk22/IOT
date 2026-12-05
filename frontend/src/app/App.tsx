@@ -9,6 +9,7 @@ import { SensorCards } from '../features/telemetry/SensorCards';
 import { useDeviceStatus } from '../hooks/useDeviceStatus';
 import { useManualControl } from '../hooks/useManualControl';
 import { useTelemetry } from '../hooks/useTelemetry';
+import { useTheme } from '../hooks/useTheme';
 
 const SensorHistory = lazy(() => import('../features/telemetry/SensorHistory'));
 const CONTROLS_VISIBLE_STORAGE_KEY = 'iot-smart-room.controls-visible';
@@ -29,6 +30,7 @@ function loadControlsVisible(): boolean {
 
 export default function App() {
   const [controlsVisible, setControlsVisible] = useState(loadControlsVisible);
+  const { theme, toggleTheme } = useTheme();
   const { deviceStatus } = useDeviceStatus();
   const { telemetry, error: telemetryError } = useTelemetry();
   const { pending, error: controlError, setActuator, resumeAutomation } = useManualControl(deviceStatus);
@@ -48,6 +50,8 @@ export default function App() {
           status={deviceStatus}
           controlsVisible={controlsVisible}
           onControlsVisibleChange={setControlsVisible}
+          theme={theme}
+          onThemeToggle={toggleTheme}
         />
         <DashboardLayout
           sidebar={controlsVisible ? (

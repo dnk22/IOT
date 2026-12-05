@@ -41,7 +41,7 @@ export function ActuatorControl({ actuator, enabled, pending, disabled, onChange
           aria-pressed={enabled === true}
           disabled={controlsDisabled || (enabled === true && source !== 'AUTOMATION')}
           onClick={() => onChange(true)}
-          className={`control-button disabled:cursor-not-allowed disabled:opacity-55 ${enabled === true ? 'bg-secondary text-[#003824] shadow-emerald' : 'text-on-surface-variant hover:bg-surface-high hover:text-on-surface'}`}
+          className={`control-button disabled:cursor-not-allowed disabled:opacity-55 ${enabled === true ? 'bg-secondary text-on-secondary shadow-emerald' : 'text-on-surface-variant hover:bg-surface-high hover:text-on-surface'}`}
         >
           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">power_settings_new</span>
           ON
