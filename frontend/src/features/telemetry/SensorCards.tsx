@@ -47,6 +47,7 @@ export function SensorCards({
           value={telemetry?.lightRaw ?? null}
           ema={telemetry?.lightEma ?? null}
           level={telemetry?.lightLevel ?? null}
+          showSemanticLevel={controlsVisible}
           receivedAtMs={telemetry?.receivedAtMs ?? null}
           offline={offline}
         />
