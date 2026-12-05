@@ -33,7 +33,7 @@ export function LightCard({ value, ema, level, showSemanticLevel, receivedAtMs, 
       <div className="mt-4">
         {showSemanticLevel ? (
           <span className="metric-value">
-            {level ? `${lightLevelLabels[level]} (${value ?? '--'} ADC)` : '--'}
+            {level ? `${lightLevelLabels[level]} (${value ?? '--'})` : '--'}
           </span>
         ) : (
           <div className="flex items-baseline gap-1.5">
