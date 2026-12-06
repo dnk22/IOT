@@ -118,7 +118,7 @@ export class TelemetryService {
       temperatureEma: record.temperatureEma,
       humidityEma: record.humidityEma,
       lightEma: record.lightEma,
-      lightLevel: classifyLightLevel(record.lightEma),
+      lightLevel: classifyLightLevel(record.lightRaw),
       dhtValid: record.dhtValid,
       uptimeMs: record.uptimeMs,
       receivedAtMs: record.receivedAtMs,

@@ -101,7 +101,7 @@ function mapTelemetryRow(row: TelemetryRow): TelemetryView {
     temperatureEma: row.temperature_ema,
     humidityEma: row.humidity_ema,
     lightEma: row.light_ema,
-    lightLevel: classifyLightLevel(row.light_ema),
+    lightLevel: classifyLightLevel(row.light_raw),
     dhtValid: row.dht_valid === 1,
     uptimeMs: row.uptime_ms,
     receivedAtMs: row.received_at_ms,
