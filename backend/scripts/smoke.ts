@@ -162,6 +162,7 @@ try {
   approximatelyEqual(second?.temperatureEma ?? null, 22);
   approximatelyEqual(second?.humidityEma ?? null, 52);
   approximatelyEqual(second?.lightEma ?? null, 1200);
+  assert.equal(second?.lightLevel, "NORMAL");
 
   assert.ok(
     telemetryService.handle(
@@ -183,6 +184,7 @@ try {
   assert.equal(invalidDht?.temperatureEma, null);
   assert.equal(invalidDht?.humidityEma, null);
   approximatelyEqual(invalidDht?.lightEma ?? null, 1560);
+  assert.equal(invalidDht?.lightLevel, "DARK");
 
   const restartedProcessor = new TelemetryProcessor();
   const restartedService = new TelemetryService(
@@ -209,7 +211,7 @@ try {
   approximatelyEqual(afterRestart?.temperatureEma ?? null, 25.6);
   approximatelyEqual(afterRestart?.humidityEma ?? null, 55.6);
   approximatelyEqual(afterRestart?.lightEma ?? null, 2048);
-  assert.equal(afterRestart?.lightLevel, "NORMAL");
+  assert.equal(afterRestart?.lightLevel, "VERY_DARK");
 
   const history = telemetryRepository.findHistory(deviceId, {
     fromMs: 1_500,
@@ -236,6 +238,7 @@ try {
   assert.match(parseHistoryQuery({ from: "4000", to: "4000" }).error ?? "", /from phải nhỏ hơn to/);
   assert.match(parseHistoryQuery({ from: "5000", to: "4000" }).error ?? "", /from phải nhỏ hơn to/);
   assert.equal(telemetryBroadcasts.length, 4);
+  assert.deepEqual(history.map((item) => item.lightLevel), ["NORMAL", "DARK", "VERY_DARK"]);
 
   const retentionDatabase = openDatabase(
     join(temporaryDirectory, "retention-smoke.db"),

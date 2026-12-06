@@ -6,7 +6,7 @@ export type LightLevel =
   | "VERY_DARK";
 
 // Initial calibration for the current LDR module: stronger light produces
-// a lower ADC reading. Keep raw/EMA values as the source data so these
+// a lower ADC reading. Classify the raw ADC reading so the label matches the displayed value. These
 // semantic thresholds can be recalibrated without changing stored telemetry.
 export const LIGHT_LEVEL_THRESHOLDS = {
   veryBrightMax: 799,
@@ -15,10 +15,10 @@ export const LIGHT_LEVEL_THRESHOLDS = {
   darkMax: 3_299,
 } as const;
 
-export function classifyLightLevel(lightEma: number): LightLevel {
-  if (lightEma <= LIGHT_LEVEL_THRESHOLDS.veryBrightMax) return "VERY_BRIGHT";
-  if (lightEma <= LIGHT_LEVEL_THRESHOLDS.brightMax) return "BRIGHT";
-  if (lightEma <= LIGHT_LEVEL_THRESHOLDS.normalMax) return "NORMAL";
-  if (lightEma <= LIGHT_LEVEL_THRESHOLDS.darkMax) return "DARK";
+export function classifyLightLevel(lightRaw: number): LightLevel {
+  if (lightRaw <= LIGHT_LEVEL_THRESHOLDS.veryBrightMax) return "VERY_BRIGHT";
+  if (lightRaw <= LIGHT_LEVEL_THRESHOLDS.brightMax) return "BRIGHT";
+  if (lightRaw <= LIGHT_LEVEL_THRESHOLDS.normalMax) return "NORMAL";
+  if (lightRaw <= LIGHT_LEVEL_THRESHOLDS.darkMax) return "DARK";
   return "VERY_DARK";
 }
