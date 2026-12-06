@@ -238,6 +238,10 @@ try {
   assert.match(parseHistoryQuery({ from: "4000", to: "4000" }).error ?? "", /from phải nhỏ hơn to/);
   assert.match(parseHistoryQuery({ from: "5000", to: "4000" }).error ?? "", /from phải nhỏ hơn to/);
   assert.equal(telemetryBroadcasts.length, 4);
+  assert.deepEqual(
+    telemetryBroadcasts.map((item) => (item as { lightLevel: string }).lightLevel),
+    ["BRIGHT", "NORMAL", "DARK", "VERY_DARK"],
+  );
   assert.deepEqual(history.map((item) => item.lightLevel), ["NORMAL", "DARK", "VERY_DARK"]);
 
   const retentionDatabase = openDatabase(
